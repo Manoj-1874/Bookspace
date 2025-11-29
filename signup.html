@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookspace Sign Up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary-purple: #8B47A9; --secondary-purple-light: #B472D4; --illustration-gradient-start: #3A2254; --text-dark: #333; --text-light: #777; --brand-orange: #fca311; --background-white: #ffffff; --input-border: #e0e0e0; --font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-family); background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-dark); padding: 20px; }
+        .signup-container { display: flex; width: 900px; height: 600px; background-color: var(--background-white); border-radius: 20px; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        .signup-form-section { flex-basis: 45%; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+        .logo { display: flex; align-items: center; margin-bottom: 20px; }
+        .logo-dot { width: 15px; height: 15px; background-color: var(--brand-orange); border-radius: 50%; margin-right: 10px; }
+        .logo h1 { font-size: 28px; font-weight: 700; color: var(--text-dark); }
+        .signup-form-section h2 { font-size: 24px; font-weight: 600; margin-bottom: 30px; color: var(--text-dark); }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text-light); margin-bottom: 8px; }
+        .input-group input { width: 100%; padding: 10px 0; border: none; border-bottom: 1.5px solid var(--input-border); font-size: 16px; font-family: var(--font-family); outline: none; transition: border-color 0.3s; }
+        .input-group input:focus { border-bottom-color: var(--primary-purple); }
+        .signup-button { width: 100%; padding: 15px; border: none; border-radius: 10px; background-image: linear-gradient(to right, var(--secondary-purple-light), var(--primary-purple)); color: #ffffff; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: transform 0.2s, box-shadow 0.2s; }
+        .signup-button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139, 71, 169, 0.4); }
+        .login-link { margin-top: auto; text-align: center; font-size: 14px; color: var(--text-light); }
+        .login-link a { color: var(--primary-purple); font-weight: 600; text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+        .illustration-section { flex-basis: 55%; background-image: url('/uploads/geminipic.png'); background-size: cover; background-position: center; background-repeat: no-repeat; background-color: var(--illustration-gradient-start); border-top-left-radius: 100px; border-bottom-left-radius: 100px; position: relative; }
+        .message { font-size: 14px; margin-top: 10px; text-align: center; display: none; }
+        .error-message { color: #dc3545; }
+        .success-message { color: #28a745; }
+        @media (max-width: 920px) {
+            .signup-container { flex-direction: column; width: 95%; max-width: 450px; height: auto; }
+            .illustration-section { display: none; }
+            .signup-form-section { flex-basis: 100%; padding: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-container">
+        <div class="signup-form-section">
+            <div class="logo">
+                <div class="logo-dot"></div>
+                <h1>Bookspace</h1>
+            </div>
+            <h2>Create Your Account</h2>
+            <form id="signupForm">
+                <div class="input-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your full name" required>
+                </div>
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Create a strong password" required minlength="6">
+                </div>
+                <button type="submit" class="signup-button">SIGN UP</button>
+                <div id="message" class="message"></div>
+            </form>
+            <p class="login-link">
+                Already have an account? <a href="login.html">Log in</a>
+            </p>
+        </div>
+        <div class="illustration-section"></div>
+    </div>
+
+    <script>
+        document.getElementById('signupForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('message');
+
+            // Reset message
+            messageDiv.style.display = 'none';
+            messageDiv.className = 'message';
+
+            // Basic client-side validation
+            if (!name || !email || !password) {
+                messageDiv.textContent = 'Please fill in all fields.';
+                messageDiv.className = 'message error-message';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 6) {
+                messageDiv.textContent = 'Password must be at least 6 characters long.';
+                messageDiv.className = 'message error-message';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            // Disable form during submission
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton.textContent;
+            submitButton.disabled = true;
+            submitButton.textContent = 'Creating Account...';
+
+            try {
+                console.log('Submitting registration for:', email);
+                console.log('Password length:', password.length);
+                
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    messageDiv.textContent = 'Account created successfully! You received 20 free tokens. Redirecting...';
+                    messageDiv.className = 'message success-message';
+                    messageDiv.style.display = 'block';
+                    
+                    // Store user data and token if provided
+                    if (data.token && data.user) {
+                        localStorage.setItem('token', data.token);
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                        
+                        // Clear the form
+                        this.reset();
+                        
+                        // Redirect based on user role
+                        setTimeout(() => {
+                            if (data.user.role === 'librarian') {
+                                window.location.href = '/library_dashboard.html';
+                            } else {
+                                window.location.href = '/dashboard.html';
+                            }
+                        }, 2000);
+                    } else {
+                        // If no token provided, redirect to login
+                        setTimeout(() => {
+                            window.location.href = '/login.html';
+                        }, 2000);
+                    }
+                } else {
+                    messageDiv.textContent = data.message || 'Registration failed. Please try again.';
+                    messageDiv.className = 'message error-message';
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error during signup:', error);
+                messageDiv.textContent = 'Network error. Please check your connection and try again.';
+                messageDiv.className = 'message error-message';
+                messageDiv.style.display = 'block';
+            } finally {
+                // Re-enable form
+                submitButton.disabled = false;
+                submitButton.textContent = originalButtonText;
+            }
+        });
+    </script>
+</body>
+</html>

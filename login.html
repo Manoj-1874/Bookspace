@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookspace Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary-purple: #8B47A9; --secondary-purple-light: #B472D4; --illustration-gradient-start: #3A2254; --text-dark: #333; --text-light: #777; --brand-orange: #fca311; --background-white: #ffffff; --input-border: #e0e0e0; --font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-family); background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-dark); padding: 20px; }
+        .login-container { display: flex; width: 900px; height: 600px; background-color: var(--background-white); border-radius: 20px; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        .login-form-section { flex-basis: 45%; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+        .logo { display: flex; align-items: center; margin-bottom: 20px; }
+        .logo-dot { width: 15px; height: 15px; background-color: var(--brand-orange); border-radius: 50%; margin-right: 10px; }
+        .logo h1 { font-size: 28px; font-weight: 700; color: var(--text-dark); }
+        .login-form-section h2 { font-size: 24px; font-weight: 600; margin-bottom: 30px; color: var(--text-dark); }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text-light); margin-bottom: 8px; }
+        .input-group input { width: 100%; padding: 10px 0; border: none; border-bottom: 1.5px solid var(--input-border); font-size: 16px; font-family: var(--font-family); outline: none; transition: border-color 0.3s; }
+        .input-group input:focus { border-bottom-color: var(--primary-purple); }
+        .login-button { width: 100%; padding: 15px; border: none; border-radius: 10px; background-image: linear-gradient(to right, var(--secondary-purple-light), var(--primary-purple)); color: #ffffff; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: transform 0.2s, box-shadow 0.2s; }
+        .login-button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139, 71, 169, 0.4); }
+        .signup-link { margin-top: auto; text-align: center; font-size: 14px; color: var(--text-light); }
+        .signup-link a { color: var(--primary-purple); font-weight: 600; text-decoration: none; }
+        .signup-link a:hover { text-decoration: underline; }
+        .illustration-section { flex-basis: 55%; background-image: url('/uploads/loginpic.png'); background-size: cover; background-position: center; background-repeat: no-repeat; background-color: var(--illustration-gradient-start); border-top-left-radius: 100px; border-bottom-left-radius: 100px; position: relative; }
+        .error-message { color: #dc3545; font-size: 14px; margin-top: 10px; text-align: center; display: none; }
+        @media (max-width: 920px) {
+            .login-container { flex-direction: column; width: 95%; max-width: 450px; height: auto; }
+            .illustration-section { display: none; }
+            .login-form-section { flex-basis: 100%; padding: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-form-section">
+            <div class="logo">
+                <div class="logo-dot"></div>
+                <h1>Bookspace</h1>
+            </div>
+            <h2>Welcome to Bookspace</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="login-button">LOGIN</button>
+                <div id="loginErrorMessage" class="error-message"></div>
+            </form>
+            <p class="signup-link">
+                Don't have an account? <a href="signup.html">Sign up</a>
+            </p>
+        </div>
+        <div class="illustration-section"></div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const errorMessageDiv = document.getElementById('loginErrorMessage');
+            
+            // Reset error message
+            errorMessageDiv.style.display = 'none';
+            errorMessageDiv.textContent = '';
+            errorMessageDiv.style.color = '#dc3545'; // Reset to error color
+
+            // Basic validation
+            if (!email || !password) {
+                errorMessageDiv.textContent = 'Please enter both email and password.';
+                errorMessageDiv.style.display = 'block';
+                return;
+            }
+
+            // Disable form during submission
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton.textContent;
+            submitButton.disabled = true;
+            submitButton.textContent = 'Logging in...';
+
+            try {
+                console.log('Attempting login for:', email);
+                console.log('Password provided:', password ? 'Yes (length: ' + password.length + ')' : 'No');
+                
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                console.log('Login response status:', response.status);
+                console.log('Login response success:', data.success);
+
+                if (data.success) {
+                    // Clear any existing data
+                    localStorage.clear();
+                    
+                    // Save new token and user info
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    // Show success message briefly
+                    errorMessageDiv.textContent = 'Login successful! Redirecting...';
+                    errorMessageDiv.style.color = '#28a745'; // Success green
+                    errorMessageDiv.style.display = 'block';
+                    
+                    // Clear the form
+                    this.reset();
+                    
+                    console.log('Redirecting based on role:', data.user.role);
+                    
+                    // Small delay to show success message, then redirect
+                    setTimeout(() => {
+                        if (data.user.role === 'librarian') {
+                            window.location.href = '/library_dashboard.html';
+                        } else {
+                            window.location.href = '/dashboard.html';
+                        }
+                    }, 1000);
+                } else {
+                    console.log('Login failed:', data.message);
+                    
+                    // Handle different error scenarios
+                    if (data.banned) {
+                        errorMessageDiv.textContent = `Account suspended: ${data.message}`;
+                    } else if (data.message.includes('configuration error')) {
+                        errorMessageDiv.textContent = data.message + ' Please try registering again or contact support.';
+                    } else if (data.showPasswordReset) {
+                        // Show password reset option
+                        errorMessageDiv.innerHTML = `
+                            ${data.message}
+                            <div style="margin-top: 10px;">
+                                <button id="passwordResetBtn" class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">
+                                    Reset Password
+                                </button>
+                            </div>
+                        `;
+                        
+                        // Add event listener for password reset
+                        document.getElementById('passwordResetBtn').addEventListener('click', () => {
+                            handlePasswordReset(data.userEmail);
+                        });
+                    } else {
+                        errorMessageDiv.textContent = data.message || 'Login failed. Please check your credentials and try again.';
+                    }
+                    errorMessageDiv.style.color = '#dc3545'; // Error red
+                    errorMessageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error during login:', error);
+                errorMessageDiv.textContent = 'Network error. Please check your connection and try again.';
+                errorMessageDiv.style.color = '#dc3545';
+                errorMessageDiv.style.display = 'block';
+            } finally {
+                // Re-enable form
+                submitButton.disabled = false;
+                submitButton.textContent = originalButtonText;
+            }
+        });
+
+        // Password reset function
+        async function handlePasswordReset(email) {
+            const newPassword = prompt(`Reset password for ${email}\n\nEnter new password (minimum 6 characters):`);
+            
+            if (!newPassword) return;
+            
+            if (newPassword.length < 6) {
+                alert('Password must be at least 6 characters long.');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, newPassword })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Password reset successfully! You can now log in with your new password.');
+                    // Clear any error messages
+                    const errorMessageDiv = document.getElementById('loginErrorMessage');
+                    errorMessageDiv.style.display = 'none';
+                    
+                    // Pre-fill the email field
+                    document.getElementById('email').value = email;
+                    document.getElementById('password').value = '';
+                    document.getElementById('password').focus();
+                } else {
+                    alert(`Password reset failed: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Password reset error:', error);
+                alert('Password reset failed. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

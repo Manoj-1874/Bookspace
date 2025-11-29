@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librarian Chat Support - Bookspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #8B47A9;
+            --secondary-purple-light: #B472D4;
+            --dark-purple: #3A2254;
+            --light-bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-dark: #333;
+            --text-medium: #555;
+            --text-light: #999;
+            --brand-orange: #fca311;
+            --border-color: #e0e0e0;
+            --success-green: #28a745;
+            --danger-red: #dc3545;
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple-light) 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-container {
+            display: flex;
+            flex: 1;
+            background: var(--card-bg);
+        }
+
+        .chat-sidebar {
+            width: 300px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: var(--light-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h3 {
+            color: var(--dark-purple);
+            margin-bottom: 10px;
+        }
+
+        .queue-counter {
+            background: var(--brand-orange);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .chat-queue {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .queue-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .queue-item:hover {
+            background-color: var(--light-bg);
+        }
+
+        .queue-item.active {
+            background-color: rgba(139, 71, 169, 0.1);
+            border-right: 3px solid var(--primary-purple);
+        }
+
+        .queue-user-name {
+            font-weight: 600;
+            color: var(--dark-purple);
+            margin-bottom: 5px;
+        }
+
+        .queue-last-message {
+            font-size: 13px;
+            color: var(--text-medium);
+            margin-bottom: 5px;
+        }
+
+        .queue-wait-time {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-welcome {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--text-medium);
+            background: var(--light-bg);
+        }
+
+        .chat-welcome .material-icons {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .chat-active {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-active.show {
+            display: flex;
+        }
+
+        .active-chat-header {
+            padding: 15px 20px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .active-user-info h4 {
+            color: var(--dark-purple);
+            margin-bottom: 3px;
+        }
+
+        .active-user-info small {
+            color: var(--text-medium);
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+        }
+
+        .btn-success {
+            background-color: var(--success-green);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--primary-purple);
+            color: white;
+        }
+
+        .message.librarian .message-avatar {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .message.system .message-avatar {
+            background: var(--brand-orange);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.user .message-content {
+            background: var(--primary-purple);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.librarian .message-content {
+            background: white;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.system .message-content {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            font-style: italic;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .message.user .message-time {
+            text-align: right;
+        }
+
+        .chat-input-area {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 15px 20px;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+            resize: none;
+            min-height: 40px;
+            max-height: 120px;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary-purple);
+        }
+
+        .chat-send {
+            background: var(--primary-purple);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-send:hover {
+            background: var(--secondary-purple-light);
+            transform: scale(1.05);
+        }
+
+        .empty-queue {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-medium);
+        }
+
+        .empty-queue .material-icons {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .connecting {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-header">
+        <h1>
+            <span class="material-icons">support_agent</span>
+            Chat Support Queue
+        </h1>
+        <div>
+            <span id="onlineStatus" style="color: var(--success-green);">● Online</span>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-sidebar">
+            <div class="sidebar-header">
+                <h3>Support Queue</h3>
+                <div class="queue-counter" id="queueCounter">
+                    <span id="queueCount">0</span> users waiting
+                </div>
+                <small style="color: var(--text-medium); margin-top: 5px; display: block;">
+                    💾 Sessions are automatically saved
+                </small>
+            </div>
+            <div class="chat-queue" id="chatQueue">
+                <div class="empty-queue">
+                    <span class="material-icons">forum</span>
+                    <p><strong>No users in queue</strong></p>
+                    <p>New librarian support requests will appear here</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-main">
+            <div class="chat-welcome" id="chatWelcome">
+                <span class="material-icons">support_agent</span>
+                <h2>Welcome to Chat Support</h2>
+                <p>Select a user from the queue to start helping them</p>
+            </div>
+
+            <div class="chat-active" id="chatActive">
+                <div class="active-chat-header">
+                    <div class="active-user-info">
+                        <h4 id="activeUserName">User Name</h4>
+                        <small id="activeUserInfo">Connected • Waiting for response</small>
+                    </div>
+                    <div class="chat-actions">
+                        <button class="btn btn-success" id="resolveBtn">
+                            <span class="material-icons">check_circle</span>
+                            Mark as Resolved
+                        </button>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-area">
+                    <div class="chat-input-container">
+                        <textarea class="chat-input" id="messageInput" placeholder="Type your response..." disabled></textarea>
+                        <button class="chat-send" id="sendBtn" disabled>
+                            <span class="material-icons">send</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class LibrarianChat {
+            constructor() {
+                this.currentSessionId = null;
+                this.pollInterval = null;
+                this.token = localStorage.getItem('token');
+                this.init();
+            }
+
+            init() {
+                this.attachEventListeners();
+                this.startPolling();
+                this.loadQueue();
+            }
+
+            attachEventListeners() {
+                const sendBtn = document.getElementById('sendBtn');
+                const messageInput = document.getElementById('messageInput');
+                const resolveBtn = document.getElementById('resolveBtn');
+
+                sendBtn?.addEventListener('click', () => this.sendMessage());
+                messageInput?.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+                resolveBtn?.addEventListener('click', () => this.resolveChat());
+            }
+
+            async loadQueue() {
+                try {
+                    const response = await fetch('/api/chat/librarian/queue', {
+                        headers: { 'Authorization': `Bearer ${this.token}` }
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const data = await response.json();
+                    if (data.success) {
+                        this.renderQueue(data.queue || []);
+                        this.updateQueueCounter(data.queue?.length || 0);
+                    }
+                } catch (error) {
+                    console.error('Error loading queue:', error);
+                    this.showError('Failed to load chat queue');
+                }
+            }
+
+            renderQueue(queue) {
+                const queueElement = document.getElementById('chatQueue');
+                if (!queueElement) return;
+
+                if (queue.length === 0) {
+                    queueElement.innerHTML = `
+                        <div class="empty-queue">
+                            <span class="material-icons">forum</span>
+                            <p><strong>No users in queue</strong></p>
+                            <p>New librarian support requests will appear here</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                queueElement.innerHTML = queue.map(item => `
+                    <div class="queue-item" data-session-id="${item.sessionId}" onclick="librarianChat.acceptChat('${item.sessionId}')">
+                        <div class="queue-user-name">${item.userName}</div>
+                        <div class="queue-last-message">${item.lastMessage.substring(0, 50)}${item.lastMessage.length > 50 ? '...' : ''}</div>
+                        <div class="queue-wait-time">Waiting ${this.formatWaitTime(item.waitTime)} • ${item.messageCount} messages</div>
+                    </div>
+                `).join('');
+            }
+
+            updateQueueCounter(count) {
+                const queueCount = document.getElementById('queueCount');
+                const queueCounter = document.getElementById('queueCounter');
+                
+                if (queueCount) queueCount.textContent = count;
+                if (queueCounter) {
+                    queueCounter.className = count > 0 ? 'queue-counter' : 'queue-counter';
+                }
+            }
+
+            async acceptChat(sessionId) {
+                try {
+                    const response = await fetch(`/api/chat/librarian/accept/${sessionId}`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${this.token}` }
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const data = await response.json();
+                    if (data.success) {
+                        this.currentSessionId = sessionId;
+                        this.openChat(data.session);
+                        this.loadQueue(); // Refresh queue
+                    }
+                } catch (error) {
+                    console.error('Error accepting chat:', error);
+                    this.showError('Failed to accept chat');
+                }
+            }
+
+            openChat(session) {
+                const welcome = document.getElementById('chatWelcome');
+                const active = document.getElementById('chatActive');
+                const userName = document.getElementById('activeUserName');
+                const userInfo = document.getElementById('activeUserInfo');
+                const messageInput = document.getElementById('messageInput');
+                const sendBtn = document.getElementById('sendBtn');
+
+                if (welcome) welcome.style.display = 'none';
+                if (active) active.classList.add('show');
+                if (userName) userName.textContent = session.userName;
+                if (userInfo) userInfo.textContent = `Connected • ${session.messages?.length || 0} messages`;
+                
+                if (messageInput) messageInput.disabled = false;
+                if (sendBtn) sendBtn.disabled = false;
+
+                this.renderMessages(session.messages || []);
+                this.startChatPolling();
+            }
+
+            renderMessages(messages) {
+                const messagesContainer = document.getElementById('chatMessages');
+                if (!messagesContainer) return;
+
+                messagesContainer.innerHTML = messages.map(msg => {
+                    const time = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    let avatar = '🤖';
+                    
+                    if (msg.type === 'user') avatar = '👤';
+                    else if (msg.type === 'librarian') avatar = '👨‍💼';
+                    else if (msg.type === 'system') avatar = 'ℹ️';
+
+                    return `
+                        <div class="message ${msg.type}">
+                            <div class="message-avatar">${avatar}</div>
+                            <div>
+                                <div class="message-content">${this.formatMessage(msg.message)}</div>
+                                <div class="message-time">${time}${msg.senderName ? ` • ${msg.senderName}` : ''}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            async sendMessage() {
+                const messageInput = document.getElementById('messageInput');
+                if (!messageInput || !messageInput.value.trim() || !this.currentSessionId) return;
+
+                const message = messageInput.value.trim();
+                messageInput.value = '';
+
+                try {
+                    const response = await fetch('/api/chat/librarian/message', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            sessionId: this.currentSessionId,
+                            message: message
+                        })
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const data = await response.json();
+                    if (data.success) {
+                        // Message sent successfully, polling will update the UI
+                        console.log('Message sent successfully');
+                    }
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    messageInput.value = message; // Restore message
+                    this.showError('Failed to send message');
+                }
+            }
+
+            async resolveChat() {
+                if (!this.currentSessionId) return;
+
+                if (!confirm('Mark this chat as resolved? This will end the session.')) return;
+
+                try {
+                    const response = await fetch(`/api/chat/librarian/resolve/${this.currentSessionId}`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${this.token}` }
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const data = await response.json();
+                    if (data.success) {
+                        this.closeChat();
+                        this.loadQueue();
+                        this.showSuccess('Chat resolved successfully');
+                    }
+                } catch (error) {
+                    console.error('Error resolving chat:', error);
+                    this.showError('Failed to resolve chat');
+                }
+            }
+
+            closeChat() {
+                const welcome = document.getElementById('chatWelcome');
+                const active = document.getElementById('chatActive');
+                const messageInput = document.getElementById('messageInput');
+                const sendBtn = document.getElementById('sendBtn');
+
+                if (welcome) welcome.style.display = 'flex';
+                if (active) active.classList.remove('show');
+                if (messageInput) {
+                    messageInput.disabled = true;
+                    messageInput.value = '';
+                }
+                if (sendBtn) sendBtn.disabled = true;
+
+                this.currentSessionId = null;
+                this.stopChatPolling();
+            }
+
+            startPolling() {
+                if (this.pollInterval) clearInterval(this.pollInterval);
+                this.pollInterval = setInterval(() => {
+                    this.loadQueue();
+                }, 5000); // Poll every 5 seconds
+            }
+
+            startChatPolling() {
+                if (this.chatPollInterval) clearInterval(this.chatPollInterval);
+                this.chatPollInterval = setInterval(async () => {
+                    if (this.currentSessionId) {
+                        await this.loadCurrentChat();
+                    }
+                }, 2000); // Poll active chat every 2 seconds
+            }
+
+            stopChatPolling() {
+                if (this.chatPollInterval) {
+                    clearInterval(this.chatPollInterval);
+                    this.chatPollInterval = null;
+                }
+            }
+
+            async loadCurrentChat() {
+                try {
+                    const response = await fetch('/api/chat/librarian/current', {
+                        headers: { 'Authorization': `Bearer ${this.token}` }
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const data = await response.json();
+                    if (data.success && data.currentChat) {
+                        this.renderMessages(data.currentChat.messages || []);
+                    }
+                } catch (error) {
+                    console.error('Error loading current chat:', error);
+                }
+            }
+
+            formatMessage(content) {
+                return content
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/`(.*?)`/g, '<code>$1</code>')
+                    .replace(/\n/g, '<br>');
+            }
+
+            formatWaitTime(waitTime) {
+                const minutes = Math.floor(waitTime / 60000);
+                if (minutes < 1) return 'just now';
+                if (minutes < 60) return `${minutes}m`;
+                const hours = Math.floor(minutes / 60);
+                return `${hours}h ${minutes % 60}m`;
+            }
+
+            showError(message) {
+                // Simple error notification
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed; top: 20px; right: 20px; 
+                    background: var(--danger-red); color: white; 
+                    padding: 15px 20px; border-radius: 8px; 
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+                    z-index: 10000; max-width: 350px;
+                `;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                setTimeout(() => document.body.removeChild(notification), 5000);
+            }
+
+            showSuccess(message) {
+                // Simple success notification
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed; top: 20px; right: 20px; 
+                    background: var(--success-green); color: white; 
+                    padding: 15px 20px; border-radius: 8px; 
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+                    z-index: 10000; max-width: 350px;
+                `;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                setTimeout(() => document.body.removeChild(notification), 3000);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.librarianChat = new LibrarianChat();
+        });
+    </script>
+</body>
+</html>

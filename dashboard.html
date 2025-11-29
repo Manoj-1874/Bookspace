@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="bookspace">Bookspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root { --primary-purple: #8B47A9; --secondary-purple-light: #B472D4; --dark-purple: #3A2254; --light-bg: #f4f7f6; --card-bg: #ffffff; --text-dark: #333; --text-medium: #555; --text-light: #999; --brand-orange: #fca311; --border-color: #e0e0e0; --sidebar-bg: #ffffff; --success-green: #28a745; --danger-red: #dc3545; --font-family: 'Poppins', sans-serif; --header-height: 70px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-family); background-color: var(--light-bg); color: var(--text-dark); transition: all 0.3s ease; }
+        .is-loading { visibility: hidden; }
+        .btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; }
+        .btn-primary { background-color: var(--primary-purple); color: white; border: 1px solid var(--primary-purple); }
+        .btn-primary:hover { background-color: var(--secondary-purple-light); }
+        .btn-secondary { background-color: var(--card-bg); color: var(--primary-purple); border: 1px solid var(--primary-purple); }
+        .btn-success { background-color: var(--success-green); color: white; border: 1px solid var(--success-green); }
+        .dashboard-container { display: grid; grid-template-columns: 80px 1fr; grid-template-rows: var(--header-height) 1fr; min-height: 100vh; }
+        .header { grid-column: 1 / 3; grid-row: 1; background-color: var(--card-bg); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; border-bottom: 1px solid var(--border-color); z-index: 100; }
+        .header-left { display: flex; align-items: center; gap: 40px;}
+        .header-logo { display: flex; align-items: center; }
+        .header-logo-dot { width: 12px; height: 12px; background-color: var(--brand-orange); border-radius: 50%; margin-right: 8px; }
+        .header-logo h1 { font-size: 22px; font-weight: 700; color: var(--dark-purple); }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; }
+        .user-profile img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .header-notifications { position: relative; }
+        
+        /* Theme Controls Styling - ensure they're properly styled */
+        .theme-language-controls { display: flex; gap: 10px; align-items: center; }
+        .control-btn { 
+            background: var(--card-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            padding: 8px 12px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 5px; 
+            transition: all 0.2s; 
+            color: var(--text-medium); 
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .control-btn:hover { background-color: var(--light-bg); }
+        .language-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 5px; 
+            padding: 8px 12px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            background: var(--card-bg); 
+            cursor: pointer; 
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .language-container:hover { background-color: var(--light-bg); }
+        .control-select { 
+            background: none; 
+            border: none; 
+            outline: none; 
+            color: var(--text-medium); 
+            font-size: 14px; 
+            cursor: pointer;
+            min-width: 80px;
+        }
+        
+        /* Notification styles */
+        .notification-dot { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; background-color: var(--danger-red); border-radius: 50%; border: 2px solid var(--card-bg); display: none; }
+        .notifications-panel { display: none; position: absolute; top: 60px; right: 0; width: 350px; background-color: var(--card-bg); border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); z-index: 1001; max-height: 400px; overflow-y: auto; border: 1px solid var(--border-color); }
+        .notifications-panel.active { display: block; }
+        .notification-item { padding: 15px; border-bottom: 1px solid var(--border-color); cursor: pointer; color: var(--text-dark); }
+        .notification-item:hover { background-color: var(--light-bg); }
+        
+        /* Token balance styling */
+        .token-balance { font-weight: 600; color: var(--dark-purple); font-size: 13px;}
+        .user-profile .name { font-weight: 600; color: var(--text-dark); }
+        .user-profile .role { font-size: 12px; color: var(--text-medium); }
+        .sidebar { grid-column: 1; grid-row: 2; background-color: var(--sidebar-bg); padding: 20px 0; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        .sidebar-icon { width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; font-size: 28px; color: var(--text-medium); cursor: pointer; border-radius: 10px; transition: all 0.2s; text-decoration: none; }
+        .sidebar-icon:hover, .sidebar-icon.active { background-color: var(--primary-purple); color: white; }
+        .main-content { grid-column: 2; grid-row: 2; padding: 30px; overflow-y: auto; background-color: var(--light-bg); }
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+        .section-title { font-size: 28px; font-weight: 700; color: var(--dark-purple); margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .card { background-color: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid var(--border-color); }
+        #books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 30px; }
+        .book-card { border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; background-color: var(--card-bg); cursor: pointer; transition: all 0.3s ease; }
+        .book-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .book-card-img { width: 100%; height: 200px; object-fit: cover; background-color: var(--light-bg); }
+        .book-card-content { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; color: var(--text-dark); }
+        .book-card-content h3 { font-size: 18px; margin-bottom: 5px; color: var(--dark-purple); }
+        .book-card-content p { color: var(--text-medium); }
+        .book-card-footer { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .loans-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .loans-table th { background-color: var(--light-bg); color: var(--text-dark); font-weight: 600; }
+        .loans-table th, .loans-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .loans-table .status-overdue { color: var(--danger-red); font-weight: 600; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: var(--card-bg); border-radius: 12px; width: 90%; max-width: 700px; display: flex; flex-direction: column; max-height: 90vh; border: 1px solid var(--border-color); }
+        .modal-header { padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background-color: var(--card-bg); }
+        .modal-body { padding: 20px; overflow-y: auto; background-color: var(--card-bg); color: var(--text-dark); }
+        .book-details-layout { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 20px; }
+        .avg-rating { display: flex; align-items: center; gap: 5px; margin: 10px 0; font-size: 18px; font-weight: 600; }
+        .stars .material-icons { color: #ffc107; }
+        .review-item { border-top: 1px solid var(--border-color); padding: 15px 0; }
+        .review-form { margin-top: 20px; }
+        .rating-input .stars .material-icons { color: var(--border-color); cursor: pointer; font-size: 32px; }
+        textarea, input[type="text"] { width: 100%; min-height: 80px; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); font-family: var(--font-family); margin: 10px 0; background-color: var(--card-bg); color: var(--text-dark); }
+        .search-container { margin-bottom: 30px; position: relative; }
+        .search-container input { width: 100%; padding: 15px 20px 15px 50px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 16px; background-color: var(--card-bg); color: var(--text-dark); }
+        .search-container .material-icons { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-medium); }
+        .collection-container { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 15px; scrollbar-width: thin; }
+        .collection-book-card { flex: 0 0 150px; cursor: pointer; }
+        .collection-book-card img { width: 150px; height: 225px; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; }
+        .collection-book-card img:hover { transform: scale(1.05); }
+        .header-notifications { position: relative; }
+        .notification-dot { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; background-color: var(--danger-red); border-radius: 50%; border: 2px solid var(--card-bg); display: none; }
+        .notifications-panel { display: none; position: absolute; top: 60px; right: 0; width: 350px; background-color: var(--card-bg); border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); z-index: 1001; max-height: 400px; overflow-y: auto; border: 1px solid var(--border-color); }
+        .notifications-panel.active { display: block; }
+        .notification-item { padding: 15px; border-bottom: 1px solid var(--border-color); cursor: pointer; color: var(--text-dark); }
+        .notification-item:hover { background-color: var(--light-bg); }
+        .ai-recommendation-card { margin-bottom: 40px; }
+        .recommendation-item { padding: 15px 0; border-bottom: 1px solid var(--border-color); }
+        .recommendation-item strong { font-size: 16px; color: var(--dark-purple); }
+        #pdf-render { user-select: none; }
+        .token-balance { font-weight: 600; color: var(--dark-purple); font-size: 13px;}
+        
+        /* Theme Controls Styling */
+        .theme-language-controls { display: flex; gap: 10px; align-items: center; }
+        .control-btn { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s; color: var(--text-medium); font-size: 14px; }
+        .control-btn:hover { background-color: var(--light-bg); }
+        .language-container { display: flex; align-items: center; gap: 5px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--card-bg); cursor: pointer; transition: all 0.2s; }
+        .language-container:hover { background-color: var(--light-bg); }
+        .control-select { background: none; border: none; outline: none; color: var(--text-medium); font-size: 14px; cursor: pointer; }
+        
+        /* Add animation keyframes for notifications */
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        /* Enhanced downloads table styling */
+        .loans-table tbody tr:hover {
+            background-color: var(--light-bg) !important;
+        }
+        
+        .loans-table .btn {
+            font-size: 12px !important;
+            padding: 6px 12px !important;
+        }
+        
+        .loans-table .btn .material-icons {
+            font-size: 16px !important;
+        }
+        
+        /* Downloaded book styling */
+        .book-card {
+            position: relative;
+        }
+        
+        .book-card.downloaded {
+            border: 2px solid var(--success-green);
+        }
+        
+        .book-card.downloaded::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background: var(--success-green);
+            border-radius: 50%;
+        }
+        
+        .book-card.downloaded::before {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+        
+        .downloaded-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(40, 167, 69, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+            gap: 8px;
+        }
+        
+        .book-card.downloaded:hover .downloaded-overlay {
+            display: flex;
+        }
+        
+        .downloaded-overlay .material-icons {
+            font-size: 48px;
+        }
+        
+        /* Preview mode styling */
+        .modal-overlay.preview-mode .modal-content {
+            border: 3px solid var(--brand-orange);
+        }
+        
+        .modal-overlay.preview-mode .modal-header {
+            background: linear-gradient(135deg, #fff8e1 0%, #fffbf0 100%);
+            border-bottom: 2px solid var(--brand-orange);
+        }
+        
+        .modal-overlay.preview-mode #pdfModalTitle {
+            color: var(--dark-purple);
+        }
+        
+        .modal-overlay.preview-mode #pdfModalTitle::after {
+            content: ' 👁️';
+            font-size: 0.8em;
+        }
+        
+        /* Prevent text selection and right-click on preview */
+        .modal-overlay.preview-mode #pdf-render {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            pointer-events: none;
+        }
+        
+        /* Add subtle animation to watermark */
+        @keyframes watermarkPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.4; }
+        }
+        
+        .modal-overlay.preview-mode canvas {
+            animation: watermarkPulse 3s ease-in-out infinite;
+        }
+        
+        /* Clean reading experience for downloaded books */
+        .modal-overlay:not(.preview-mode) .modal-header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-overlay:not(.preview-mode) #pdfModalTitle {
+            color: var(--dark-purple);
+        }
+        
+        /* Enhanced reading mode styling */
+        .modal-overlay:not(.preview-mode) .modal-content {
+            border: 2px solid var(--success-green);
+        }
+        
+        .modal-overlay:not(.preview-mode) #pdfModalTitle::after {
+            content: ' 📖';
+            font-size: 0.8em;
+        }
+    </style>
+    <script>
+        (function() {
+            if (!localStorage.getItem('token') || !localStorage.getItem('user')) {
+                window.location.href = '/login.html';
+            }
+        })();
+    </script>
+</head>
+<body class="is-loading">
+    <div class="dashboard-container">
+        <header class="header">
+            <div class="header-left">
+                 <div class="header-logo"><div class="header-logo-dot"></div><h1 data-i18n="bookspace">Bookspace</h1></div>
+            </div>
+            <div class="header-right">
+                <div class="theme-language-controls">
+                    <button id="themeToggle" class="control-btn" title="Toggle theme">
+                        <span class="material-icons">brightness_6</span>
+                        <span id="themeText">Dark</span>
+                    </button>
+                    
+                </div>
+                <div class="header-notifications">
+                    <button id="notificationBtn" class="btn" style="background:none; border:none; font-size:24px;">
+                        <span class="material-icons">notifications</span>
+                        <div id="notificationDot" class="notification-dot"></div>
+                    </button>
+                    <div id="notificationsPanel" class="notifications-panel"></div>
+                </div>
+                <div class="user-profile"><img id="userAvatar" alt="User Avatar"><div><div id="userName" class="name"></div><div class="token-balance"><span id="tokenBalance">0</span> <span data-i18n="tokens">Tokens</span></div></div></div>
+            </div>
+        </header>
+        <aside class="sidebar">
+            <a href="#" class="sidebar-icon active" data-target="books-page" title="" data-i18n-attr="title:books"><span class="material-icons">local_library</span></a>
+            <a href="#" class="sidebar-icon" data-target="downloads-page" title="" data-i18n-attr="title:my_downloads"><span class="material-icons">download</span></a>
+            <a href="#" class="sidebar-icon" data-target="premium-page" title="" data-i18n-attr="title:get_tokens"><span class="material-icons">workspace_premium</span></a>
+            <a href="#" id="logoutBtn" class="sidebar-icon" title="" data-i18n-attr="title:logout"><span class="material-icons">exit_to_app</span></a>
+        </aside>
+        <main class="main-content">
+            <section id="books-page" class="page-section">
+                <div id="collections-display"></div>
+                <div class="section-title" style="margin-top: 40px;"><span data-i18n="search_all_books">Browse All Books</span></div>
+                <div class="search-container">
+                    <span class="material-icons">search</span>
+                    <input type="text" id="searchInput" placeholder="" data-i18n-placeholder="search_placeholder">
+                </div>
+                <div id="books-grid"></div>
+            </section>
+            <section id="downloads-page" class="page-section">
+                <div class="section-title">
+                    <span data-i18n="my_downloads">My Downloads</span>
+                    <button id="generateReportBtn" class="btn btn-secondary" data-i18n="generate_report">Generate Report</button>
+                </div>
+                <div class="card">
+                    <table class="loans-table">
+                        <thead><tr><th data-i18n="book_title">BOOK TITLE</th><th data-i18n="download_date">DOWNLOAD DATE</th><th data-i18n="file_size">FILE SIZE</th><th data-i18n="actions">ACTIONS</th></tr></thead>
+                        <tbody id="downloadsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section id="premium-page" class="page-section">
+                <!-- Hero Section -->
+                <div style="background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple-light) 100%); border-radius: 20px; padding: 40px; text-align: center; margin-bottom: 40px; color: white; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; opacity: 0.5;"></div>
+                    <div style="position: absolute; bottom: -30px; left: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%; opacity: 0.3;"></div>
+                    <span class="material-icons" style="font-size: 60px; margin-bottom: 20px; color: var(--brand-orange);">workspace_premium</span>
+                    <h2 style="font-size: 36px; font-weight: 700; margin-bottom: 15px; z-index: 2; position: relative;" data-i18n="unlock_more_books">Unlock Your Premium Digital Library</h2>
+                    <p style="font-size: 18px; opacity: 0.9; max-width: 600px; margin: 0 auto; z-index: 2; position: relative;" data-i18n="choose_plan_desc">Expand your reading horizons with our premium token plans. Access thousands of books, save money with bulk purchases, and enjoy unlimited downloads from our extensive digital collection.</p>
+                </div>
+                
+                <!-- Token Plans Section -->
+                <div class="card" style="margin-bottom: 40px; background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%); border: none; box-shadow: 0 10px 30px rgba(139, 71, 169, 0.1);">
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <h3 style="font-size: 28px; font-weight: 700; color: var(--dark-purple); margin-bottom: 10px;" data-i18n="choose_plan">Choose Your Perfect Reading Plan</h3>
+                        <p style="color: var(--text-medium); font-size: 16px;" data-i18n="plan_description">Select a token package that matches your reading frequency and preferences. Save more with larger packages and enjoy instant access to our premium book collection.</p>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 30px;">
+                        <!-- Basic Plan -->
+                        <div class="plan-card" data-plan="basic" data-amount="50" data-tokens="10" style="border: 2px solid var(--border-color); border-radius: 20px; padding: 30px; text-align: center; position: relative; background: var(--card-bg); transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.08); cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 15px 40px rgba(139, 71, 169, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.08)'">
+                            <div class="plan-selector" style="position: absolute; top: 15px; right: 15px; width: 24px; height: 24px; border: 2px solid var(--border-color); border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;">
+                                <div class="plan-selector-dot" style="width: 12px; height: 12px; border-radius: 50%; background: var(--primary-purple); opacity: 0; transition: all 0.3s ease;"></div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #e8f4fd 0%, #f0f8ff 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                                <span class="material-icons" style="font-size: 40px; color: var(--primary-purple);">auto_stories</span>
+                            </div>
+                            <h4 style="color: var(--primary-purple); margin-bottom: 15px; font-size: 22px; font-weight: 700;" data-i18n="basic_plan">Starter Reading Plan</h4>
+                            <div style="font-size: 48px; font-weight: 800; color: var(--dark-purple); margin: 20px 0; line-height: 1;">₹50</div>
+                            <div style="background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple-light) 100%); color: white; padding: 12px 24px; border-radius: 25px; display: inline-block; margin-bottom: 25px; font-weight: 700; font-size: 16px;">
+                                10 <span data-i18n="tokens">Tokens</span>
+                            </div>
+                            <ul style="text-align: left; list-style: none; padding: 0; margin: 20px 0; space-y: 12px;">
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="download_10_books">Download up to 10 Premium Books</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px}" data-i18n="valid_30_days">Tokens Valid for 30 Days</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px}" data-i18n="support_24_7">Email Customer Support</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px}" data-i18n="basic_features">Access to Basic Library Features</span></li>
+                            </ul>
+                            <div style="margin-top: 20px; padding: 15px; background: var(--light-bg); border-radius: 10px;">
+                                <span style="font-size: 14px; color: var(--text-medium);" data-i18n="per_token_5">₹5 per token</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Standard Plan -->
+                        <div class="plan-card selected" data-plan="standard" data-amount="180" data-tokens="40" style="border: 3px solid var(--primary-purple); border-radius: 20px; padding: 30px; text-align: center; position: relative; background: linear-gradient(135deg, #f8f4ff 0%, #ffffff 100%); transition: all 0.3s ease; box-shadow: 0 10px 25px rgba(139, 71, 169, 0.2); cursor: pointer;">
+                            <div style="position: absolute; top: -15px; right: 25px; background: var(--brand-orange); color: white; padding: 8px 20px; border-radius: 20px; font-size: 12px; font-weight: 700; box-shadow: 0 4px 15px rgba(252, 163, 17, 0.4);">
+                                <span class="material-icons" style="font-size: 14px; margin-right: 5px;">star</span><span data-i18n="most_popular">MOST POPULAR CHOICE</span>
+                            </div>
+                            <div class="plan-selector" style="position: absolute; top: 15px; right: 15px; width: 24px; height: 24px; border: 2px solid var(--primary-purple); border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;">
+                                <div class="plan-selector-dot" style="width: 12px; height: 12px; border-radius: 50%; background: var(--primary-purple); opacity: 1; transition: all 0.3s ease;"></div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple-light) 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                                <span class="material-icons" style="font-size: 40px; color: white;">library_books</span>
+                            </div>
+                            <h4 style="color: var(--primary-purple); margin-bottom: 15px; font-size: 22px; font-weight: 700;" data-i18n="standard_plan">Professional Reading Plan</h4>
+                            <div style="font-size: 48px; font-weight: 800; color: var(--dark-purple); margin: 20px 0; line-height: 1;">₹180</div>
+                            <div style="background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple-light) 100%); color: white; padding: 12px 24px; border-radius: 25px; display: inline-block; margin-bottom: 25px; font-weight: 700; font-size: 16px;">
+                                40 <span data-i18n="tokens">Tokens</span>
+                            </div>
+                            <ul style="text-align: left; list-style: none; padding: 0; margin: 20px 0;">
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="download_40_books">Download up to 40 Premium Books</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="valid_60_days">Tokens Valid for 60 Days</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;"><strong data-i18n="savings_20">20% Cost Savings per Token</strong></span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px}" data-i18n="regular_readers">Perfect for Regular Readers</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="priority_support">Priority Customer Support</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="advanced_features">Access to Advanced Library Features</span></li>
+                            </ul>
+                            <div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border-radius: 10px;">
+                                <span style="font-size: 16px; color: var(--success-green); font-weight: 600;" data-i18n="per_token_4_5">₹4.5 per token</span>
+                                <span style="text-decoration: line-through; color: var(--danger-red); margin-left: 10px; font-size: 14px;">₹5</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Premium Plan -->
+                        <div class="plan-card" data-plan="premium" data-amount="400" data-tokens="100" style="border: 2px solid var(--border-color); border-radius: 20px; padding: 30px; text-align: center; position: relative; background: var(--card-bg); transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.08); cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 15px 40px rgba(139, 71, 169, 0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.08)'">
+                            <div class="plan-selector" style="position: absolute; top: 15px; right: 15px; width: 24px; height: 24px; border: 2px solid var(--border-color); border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;">
+                                <div class="plan-selector-dot" style="width: 12px; height: 12px; border-radius: 50%; background: var(--primary-purple); opacity: 0; transition: all 0.3s ease;"></div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #fff8e1 0%, #fffbf0 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                                <span class="material-icons" style="font-size: 40px; color: var(--brand-orange);">menu_book</span>
+                            </div>
+                            <h4 style="color: var(--primary-purple); margin-bottom: 15px; font-size: 22px; font-weight: 700;" data-i18n="premium_plan">Enterprise Reading Plan</h4>
+                            <div style="font-size: 48px; font-weight: 800; color: var(--dark-purple); margin: 20px 0; line-height: 1;">₹400</div>
+                            <div style="background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple-light) 100%); color: white; padding: 12px 24px; border-radius: 25px; display: inline-block; margin-bottom: 25px; font-weight: 700; font-size: 16px;">
+                                100 <span data-i18n="tokens">Tokens</span>
+                            </div>
+                            <ul style="text-align: left; list-style: none; padding: 0; margin: 20px 0;">
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="download_100_books">Download up to 100 Premium Books</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="valid_90_days">Tokens Valid for 90 Days</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;"><strong data-i18n="savings_25">25% Cost Savings per Token</strong></span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px}" data-i18n="avid_readers">Ideal for Avid Book Enthusiasts</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="vip_support">VIP Customer Support Channel</span></li>
+                                <li style="padding: 8px 0; display: flex; align-items: center;"><span class="material-icons" style="color: var(--success-green); margin-right: 12px; font-size: 20px;">check_circle</span><span style="font-size: 15px;" data-i18n="premium_features">Exclusive Premium Library Features</span></li>
+                            </ul>
+                            <div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #fff8e1 0%, #fffbf0 100%); border-radius: 10px;">
+                                <span style="font-size: 16px; color: var(--brand-orange); font-weight: 600;" data-i18n="per_token_4">₹4 per token</span>
+                                <span style="text-decoration: line-through; color: var(--danger-red); margin-left: 10px; font-size: 14px;">₹5</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Selected Plan Summary -->
+                    <div id="selectedPlanSummary" style="margin-top: 40px; padding: 25px; background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%); border: 2px solid var(--primary-purple); border-radius: 15px; text-align: center;">
+                        <h4 style="color: var(--primary-purple); margin-bottom: 15px; font-size: 20px; font-weight: 700;">Your Selected Reading Plan</h4>
+                        <div style="display: flex; justify-content: center; align-items: center; gap: 40px; flex-wrap: wrap; margin-bottom: 20px;">
+                            <div>
+                                <div style="font-size: 24px; font-weight: 700; color: var(--dark-purple);" id="selectedPlanName">Professional Reading Plan</div>
+                                <div style="font-size: 14px; color: var(--text-medium);">Your Chosen Package</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 800; color: var(--brand-orange);" id="selectedPlanAmount">₹180</div>
+                                <div style="font-size: 14px; color: var(--text-medium);">One-Time Payment</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 800; color: var(--success-green);" id="selectedPlanTokens">40 Tokens</div>
+                                <div style="font-size: 14px; color: var(--text-medium);">You Will Receive</div>
+                            </div>
+                        </div>
+                        <button id="generateCodeBtn" class="btn btn-primary" style="font-size: 16px; padding: 15px 30px; min-width: 200px;">
+                            <span class="material-icons" style="font-size: 20px; margin-right: 8px;">receipt</span>
+                            <span data-i18n="generate_payment_code">Generate Secure Payment Code</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Payment Notice -->
+                    <div style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); border: 1px solid #ffc107; border-radius: 8px; padding: 15px; margin-top: 20px; text-align: center;">
+                        <span class="material-icons" style="color: #856404; vertical-align: middle; margin-right: 8px;">info</span>
+                        <strong style="color: #856404;" data-i18n="note">Important Payment Information:</strong> 
+                        <span data-i18n="contact_librarian_note">After completing your UPI payment, our librarian team will verify your transaction and activate your tokens within 2-24 hours during business days. You will receive a notification once your tokens are added to your account.</span>
+                    </div>
+                    
+                    <!-- Welcome Bonus Notice -->
+                    <div style="background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); border: 1px solid #28a745; border-radius: 8px; padding: 15px; margin-top: 15px; text-align: center;">
+                        <span class="material-icons" style="color: #155724; vertical-align: middle; margin-right: 8px;">card_giftcard</span>
+                        <strong style="color: #155724;">🎉 <span data-i18n="welcome_bonus_title">New User Welcome Bonus:</span></strong> 
+                        <span data-i18n="welcome_bonus">All new users automatically receive 20 free welcome tokens upon successful account registration! Check your notifications to see your welcome message and start exploring our digital library immediately at no cost.</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 data-i18n="how_to_purchase">Complete Payment Process - Step by Step Guide</h3>
+                    <div style="display: flex; gap: 30px; margin-top: 20px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 250px;">
+                            <h4 data-i18n="step_scan_pay">Step 1: Generate Your Payment Code & Make Payment</h4>
+                            <p data-i18n="scan_instruction">First, click "Generate Secure Payment Code" above to get your unique payment identifier. Then, use any UPI-enabled payment app (Google Pay, PhonePe, Paytm, etc.) to scan the QR code below and pay the exact amount for your selected reading plan.</p>
+                            <img src="/images/your-qr-code.png" alt="UPI Payment QR Code" style="max-width: 250px; margin-top: 15px; border: 2px solid var(--primary-purple); border-radius: 8px;" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjUwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDI1MCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyNTAiIGhlaWdodD0iMjUwIiBmaWxsPSIjRjBGMEYwIiBzdHJva2U9IiNEMEQwRDAiIHN0cm9rZS13aWR0aD0iMiIvPgo8dGV4dCB4PSIxMjUiIHk9IjEwNSIgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM4QjQ3QTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJvb2tzcGFjZTwvdGV4dD4KPHR4dCB4PSIxMjUiIHk9IjEzNSIgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtc2l6ZT0iMTQiIGZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KEFkZCBZb3VyIFVQSSBRUiBDb2RlIEhlcmUpPC90ZXh0Pgo8L3N2Zz4='">
+                            <div style="margin-top: 15px; padding: 10px; background: var(--light-bg); border-radius: 6px; font-size: 12px; color: var(--text-medium);">
+                                <strong>Supported Payment Methods:</strong> All major UPI apps including Google Pay, PhonePe, Paytm, BHIM, Amazon Pay, and bank UPI apps.
+                            </div>
+                        </div>
+                        <div style="flex: 1; min-width: 300px;">
+                            <h4 data-i18n="step_unique_code">Step 2: Add Payment Code in Transaction Remarks</h4>
+                            <p style="font-weight: 600; color: var(--danger-red);" data-i18n="important_note">CRITICAL STEP: In your UPI payment app, you must add your unique payment code in the "Add Note", "Remarks", or "Description" field along with your selected plan name. This helps us identify and verify your payment quickly.</p>
+                            <div id="paymentCodeDisplay" style="margin-top: 20px; text-align: center; display: none;">
+                                <p data-i18n="payment_code">Your Unique Payment Identification Code:</p>
+                                <div style="position: relative; display: inline-block;">
+                                    <p style="font-size: 24px; font-weight: 700; color: var(--primary-purple); background: var(--light-bg); padding: 15px 20px; border-radius: 8px; letter-spacing: 2px; transition: all 0.3s ease; border: 2px solid var(--primary-purple);" id="userPaymentCode">••••••••••••</p>
+                                </div>
+                                <div style="background: var(--light-bg); padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px solid var(--border-color);">
+                                    <h5 style="margin-bottom: 10px; color: var(--dark-purple);" data-i18n="example_note">Example Payment Remark Format:</h5>
+                                    <code id="exampleNote" style="background: var(--card-bg); padding: 8px; border-radius: 4px; display: block; color: var(--primary-purple); font-weight: 600; border: 1px solid var(--primary-purple);">
+                                        BKS1234567890 - Professional Reading Plan
+                                    </code>
+                                    <p style="font-size: 12px; color: var(--text-medium); margin-top: 8px;">Copy this exact format and paste it in your UPI app's remark/note field during payment.</p>
+                                </div>
+                            </div>
+                            <h4 style="margin-top: 30px;" data-i18n="step_contact">Step 3: Automatic Verification & Token Activation</h4>
+                            <p data-i18n="contact_instruction">Once you complete the payment with the correct code, our automated system will notify the librarian team. They will verify your transaction in their UPI records and credit the tokens to your account. You will receive an in-app notification and can start downloading books immediately after approval.</p>
+                            
+                            <div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%); border-radius: 8px; border: 1px solid var(--primary-purple);">
+                                <h5 style="color: var(--primary-purple); margin-bottom: 10px;">⏰ Processing Timeline:</h5>
+                                <ul style="font-size: 14px; color: var(--text-medium); margin-left: 20px; line-height: 1.6;">
+                                    <li><strong>Instant:</strong> Payment code generation and librarian notification</li>
+                                    <li><strong>2-4 hours:</strong> Typical verification time during business hours</li>
+                                    <li><strong>Up to 24 hours:</strong> Maximum processing time during weekends/holidays</li>
+                                    <li><strong>Immediate:</strong> Token activation and notification once verified</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ Section -->
+                    <div style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 30px;">
+                        <h4 style="color: var(--dark-purple); margin-bottom: 20px;">💡 Frequently Asked Questions</h4>
+                        <div style="display: grid; gap: 20px;">
+                            <div style="padding: 15px; background: var(--light-bg); border-radius: 8px;">
+                                <strong style="color: var(--primary-purple);">Q: How long are tokens valid?</strong>
+                                <p style="margin-top: 8px; color: var(--text-medium);">Tokens remain valid for 30-90 days depending on your chosen plan. You can check your token expiry date in your account dashboard.</p>
+                            </div>
+                            <div style="padding: 15px; background: var(--light-bg); border-radius: 8px;">
+                                <strong style="color: var(--primary-purple);">Q: What if I forget to add the payment code?</strong>
+                                <p style="margin-top: 8px; color: var(--text-medium);">Contact our support team with your transaction ID and payment screenshot. Manual verification may take 24-48 hours longer.</p>
+                            </div>
+                            <div style="padding: 15px; background: var(--light-bg); border-radius: 8px;">
+                                <strong style="color: var(--primary-purple);">Q: Can I purchase tokens multiple times?</strong>
+                                <p style="margin-top: 8px; color: var(--text-medium);">Yes! You can purchase additional tokens anytime. New tokens will be added to your existing balance with extended validity.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="bookDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Book Title</h2>
+                <button id="closeModalBtn" class="btn" style="background:none; border:none; font-size:24px; color: #333;">×</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="pdfViewerModal">
+        <div class="modal-content" style="max-width: 900px; height: 90vh;">
+            <div class="modal-header">
+                <h2 id="pdfModalTitle">Book Reader</h2>
+                <div class="pdf-controls" style="display: flex; align-items: center; gap: 15px;">
+                    <button id="prevPageBtn" class="btn btn-secondary">&lt; Prev</button>
+                    <span>Page <span id="page_num"></span> of <span id="page_count"></span></span>
+                    <button id="nextPageBtn" class="btn btn-secondary">Next &gt;</button>
+                </div>
+                <button id="closePdfModalBtn" class="btn" style="background:none; border:none; font-size:24px; color: #333;">×</button>
+            </div>
+            <div class="modal-body" style="background-color: #525659; text-align: center; position: relative;">
+                <canvas id="pdf-render"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/ui-controls.js"></script>
+    <script src="/js/chatbot.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let user = JSON.parse(localStorage.getItem('user'));
+            const token = localStorage.getItem('token');
+            const headers = { 'Authorization': `Bearer ${token}` };
+            let allBooks = [];
+            let myDownloads = [];
+            let pdfDoc = null;
+            let pageNum = 1;
+            let pageRendering = false;
+            let pageNumPending = null;
+
+            // --- UTILITY FUNCTIONS ---
+            const generateAvatar = (name) => {
+                const colors = ["#8B47A9", "#3A2254", "#fca311", "#17a2b8", "#28a745"];
+                const initial = name ? name.charAt(0).toUpperCase() : '?';
+                const colorIndex = name ? name.charCodeAt(0) % colors.length : 0;
+                const color = colors[colorIndex];
+                const svg = `<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="${color}" /><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="20" font-family="Poppins, sans-serif" font-weight="600">${initial}</text></svg>`;
+                return `data:image/svg+xml;base64,${btoa(svg)}`;
+            };
+
+            const showPage = (targetId) => {
+                if (!targetId) return;
+                document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+                const targetPage = document.getElementById(targetId);
+                if (targetPage) { targetPage.classList.add('active'); }
+                document.querySelectorAll('.sidebar-icon').forEach(link => {
+                    link.classList.toggle('active', link.dataset.target === targetId);
+                });
+                
+                if (targetId === 'downloads-page') {
+                    fetchMyDownloads();
+                } else if (targetId === 'premium-page') {
+                    const codeEl = document.getElementById('userPaymentCode');
+                    const blurEl = document.getElementById('codeBlur');
+                    if (codeEl && blurEl) {
+                        codeEl.textContent = "••••••••••••";
+                        blurEl.style.opacity = '1';
+                        blurEl.style.pointerEvents = 'auto';
+                    }
+                }
+            };
+
+            const closeModal = () => {
+                const modal = document.getElementById('bookDetailsModal');
+                if (modal) modal.classList.remove('active');
+            };
+
+            // PDF Viewer Functions
+            const renderPage = (num) => {
+                pageRendering = true;
+                pdfDoc.getPage(num).then((page) => {
+                    const canvas = document.getElementById('pdf-render');
+                    const ctx = canvas.getContext('2d');
+                    const viewport = page.getViewport({ scale: 1.5 });
+                    
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    
+                    const renderContext = {
+                        canvasContext: ctx,
+                        viewport: viewport
+                    };
+                    
+                    const renderTask = page.render(renderContext);
+                    renderTask.promise.then(() => {
+                        // Only add watermark overlay if this is a preview
+                        const modal = document.getElementById('pdfViewerModal');
+                        if (modal && modal.classList.contains('preview-mode')) {
+                            addWatermarkToCanvas(ctx, canvas.width, canvas.height);
+                        }
+                        
+                        pageRendering = false;
+                        if (pageNumPending !== null) {
+                            renderPage(pageNumPending);
+                            pageNumPending = null;
+                        }
+                    });
+                });
+                
+                const pageNumEl = document.getElementById('page_num');
+                if (pageNumEl) pageNumEl.textContent = num;
+            };
+
+            const queueRenderPage = (num) => {
+                if (pageRendering) {
+                    pageNumPending = num;
+                } else {
+                    renderPage(num);
+                }
+            };
+
+            const onPrevPage = () => {
+                if (pageNum <= 1) return;
+                pageNum--;
+                queueRenderPage(pageNum);
+            };
+
+            const onNextPage = () => {
+                if (pageNum >= pdfDoc.numPages) return;
+                pageNum++;
+                queueRenderPage(pageNum);
+            };
+
+            // Add watermark to PDF canvas
+            const addWatermarkToCanvas = (ctx, width, height) => {
+                // Save current context state
+                ctx.save();
+                
+                // Set watermark properties
+                ctx.globalAlpha = 0.3; // Semi-transparent
+                ctx.fillStyle = '#8B47A9'; // Primary purple color
+                ctx.strokeStyle = '#3A2254'; // Dark purple for outline
+                ctx.lineWidth = 2;
+                
+                // Calculate font size based on canvas dimensions
+                const baseFontSize = Math.min(width, height) / 8;
+                ctx.font = `bold ${baseFontSize}px Poppins, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                // Rotate canvas for diagonal watermark
+                ctx.translate(width / 2, height / 2);
+                ctx.rotate(-Math.PI / 6); // -30 degrees
+                
+                // Draw watermark text with outline for better visibility
+                const watermarkText = 'BOOKSPACE';
+                ctx.strokeText(watermarkText, 0, 0);
+                ctx.fillText(watermarkText, 0, 0);
+                
+                // Add smaller "PREVIEW" text below
+                ctx.font = `bold ${baseFontSize * 0.4}px Poppins, sans-serif`;
+                ctx.strokeText('PREVIEW', 0, baseFontSize * 0.8);
+                ctx.fillText('PREVIEW', 0, baseFontSize * 0.8);
+                
+                // Add multiple smaller watermarks across the page
+                ctx.globalAlpha = 0.15;
+                ctx.font = `bold ${baseFontSize * 0.3}px Poppins, sans-serif`;
+                
+                // Reset rotation and add grid of smaller watermarks
+                ctx.restore();
+                ctx.save();
+                ctx.globalAlpha = 0.15;
+                ctx.fillStyle = '#8B47A9';
+                ctx.font = `bold ${baseFontSize * 0.25}px Poppins, sans-serif`;
+                ctx.textAlign = 'center';
+                
+                // Create a grid of watermarks
+                const stepX = width / 4;
+                const stepY = height / 5;
+                
+                for (let x = stepX; x < width; x += stepX) {
+                    for (let y = stepY; y < height; y += stepY) {
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.rotate(-Math.PI / 8); // Slight rotation
+                        ctx.fillText('BOOKSPACE', 0, 0);
+                        ctx.restore();
+                    }
+                }
+                
+                // Restore context to original state
+                ctx.restore();
+            };
+
+            const openPdfViewer = async (pdfUrl, bookTitle, isPreview = false) => {
+                const modal = document.getElementById('pdfViewerModal');
+                const titleEl = document.getElementById('pdfModalTitle');
+                
+                if (!modal) return;
+                
+                // Update modal title to indicate preview mode
+                const modalTitle = isPreview ? `${bookTitle} - PREVIEW` : bookTitle;
+                if (titleEl) titleEl.textContent = modalTitle || 'Book Reader';
+                
+                // Add preview styling if it's a preview
+                if (isPreview) {
+                    modal.classList.add('preview-mode');
+                    
+                    // Add preview notice to modal header
+                    const modalHeader = modal.querySelector('.modal-header');
+                    let previewNotice = modalHeader.querySelector('.preview-notice');
+                    if (!previewNotice) {
+                        previewNotice = document.createElement('div');
+                        previewNotice.className = 'preview-notice';
+                        previewNotice.innerHTML = `
+                            <div style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); 
+                                        padding: 8px 15px; border-radius: 6px; margin: 10px 0;
+                                        border-left: 4px solid var(--brand-orange); font-size: 13px;">
+                                <span class="material-icons" style="font-size: 16px; vertical-align: middle; margin-right: 8px; color: #856404;">visibility</span>
+                                <strong style="color: #856404;">Preview Mode:</strong> 
+                                <span style="color: #856404;">Download the book to read without watermarks</span>
+                            </div>
+                        `;
+                        modalHeader.appendChild(previewNotice);
+                    }
+                } else {
+                    modal.classList.remove('preview-mode');
+                    const previewNotice = modal.querySelector('.preview-notice');
+                    if (previewNotice) previewNotice.remove();
+                }
+                
+                modal.classList.add('active');
+                
+                try {
+                    const loadingTask = pdfjsLib.getDocument(pdfUrl);
+                    pdfDoc = await loadingTask.promise;
+                    
+                    const pageCountEl = document.getElementById('page_count');
+                    if (pageCountEl) pageCountEl.textContent = pdfDoc.numPages;
+                    
+                    pageNum = 1;
+                    renderPage(pageNum);
+                } catch (err) {
+                    console.error('Error loading PDF:', err);
+                    alert('Error loading PDF file');
+                    modal.classList.remove('active');
+                }
+            };
+
+            const openBookDetailsModal = async (bookId) => {
+                if (!bookId) return;
+                
+                const book = allBooks.find(b => b._id === bookId);
+                if (!book) {
+                    alert('Book not found.');
+                    return;
+                }
+                
+                const modal = document.getElementById('bookDetailsModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const modalBody = document.getElementById('modalBody');
+                
+                if (!modal || !modalTitle || !modalBody) return;
+                
+                modalTitle.textContent = book.title || 'Unknown Title';
+                
+                const isDownloaded = myDownloads.some(d => d.book && d.book._id === bookId);
+                const tokenCost = book.tokenCost || 1;
+                const hasEnoughTokens = user.tokens >= tokenCost;
+                
+                try {
+                    const avgRating = book.ratings && book.ratings.length ? 
+                        (book.ratings.reduce((a, b) => a + b, 0) / book.ratings.length).toFixed(1) : 'No ratings';
+                    
+                    const stars = avgRating !== 'No ratings' ? 
+                        '★'.repeat(Math.floor(avgRating)) + '☆'.repeat(5 - Math.floor(avgRating)) : 
+                        'No ratings yet';
+                    
+                    modalBody.innerHTML = `
+                        <div class="book-details-layout">
+                            <div style="flex: 0 0 200px;">
+                                <img src="${book.coverImage && book.coverImage.startsWith('http') ? book.coverImage : `/uploads/${book.coverImage || 'default.png'}`}" 
+                                     alt="${book.title}" 
+                                     style="width: 100%; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);"
+                                     onerror="this.src='/uploads/default.png'">
+                            </div>
+                            <div style="flex: 1;">
+                                <h3>${book.title || 'Unknown Title'}</h3>
+                                <p><strong>Author:</strong> ${book.author || 'Unknown Author'}</p>
+                                <p><strong>Genre:</strong> ${book.genre || 'Not specified'}</p>
+                                <p><strong>ISBN:</strong> ${book.isbn || 'Not available'}</p>
+                                <div class="avg-rating">
+                                    <span class="stars">${stars}</span>
+                                    <span>(${avgRating})</span>
+                                </div>
+                                <p><strong>Downloads:</strong> ${book.downloadCount || 0}</p>
+                                <p><strong>Token Cost:</strong> ${tokenCost} token(s)</p>
+                                <p style="margin-top: 15px;"><strong>Description:</strong></p>
+                                <p style="color: var(--text-medium);">${book.description || 'No description available.'}</p>
+                                
+                                <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                                    ${isDownloaded ? 
+                                        `<button class="btn btn-primary read-btn" data-pdf-url="/uploads/${book.pdfPath}" data-book-title="${book.title}" data-is-preview="false">
+                                            <span class="material-icons">visibility</span> Read Now
+                                        </button>` : 
+                                        `<button class="btn btn-primary download-btn" data-book-id="${book._id}" data-cost="${tokenCost}" ${!hasEnoughTokens ? 'disabled' : ''}>
+                                            <span class="material-icons">download</span> 
+                                            ${hasEnoughTokens ? `Download (${tokenCost} tokens)` : `Need ${tokenCost} tokens`}
+                                        </button>`
+                                    }
+                                    ${book.pdfPath ? 
+                                        `<button class="btn btn-secondary preview-btn" data-pdf-url="/uploads/${book.pdfPath}" data-book-title="${book.title}" data-is-preview="true">
+                                            <span class="material-icons">preview</span> Preview
+                                        </button>` : ''
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 30px;">
+                            <h4>Reviews & Ratings</h4>
+                            <div id="reviewsList">
+                                ${book.reviews && book.reviews.length ? 
+                                    book.reviews.map(review => `
+                                        <div class="review-item">
+                                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                                                <strong>${review.user?.name || 'Anonymous'}</strong>
+                                                <div class="stars">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
+                                            </div>
+                                            <p style="color: var(--text-medium);">${review.reviewText || 'No review text'}</p>
+                                        </div>
+                                    `).join('') : 
+                                    '<p style="color: var(--text-medium);">No reviews yet. Be the first to review this book!</p>'
+                                }
+                            </div>
+                            
+                            ${isDownloaded ? `
+                                <div class="review-form">
+                                    <h5>Write a Review</h5>
+                                    <form id="reviewForm" data-book-id="${book._id}">
+                                        <div class="rating-input">
+                                            <label>Your Rating:</label>
+                                            <div id="ratingStars" class="stars">
+                                                <span class="material-icons">star_border</span>
+                                                <span class="material-icons">star_border</span>
+                                                <span class="material-icons">star_border</span>
+                                                <span class="material-icons">star_border</span>
+                                                <span class="material-icons">star_border</span>
+                                            </div>
+                                            <input type="hidden" id="ratingValue" value="">
+                                        </div>
+                                        <textarea id="reviewText" placeholder="Write your review here..." required></textarea>
+                                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                                    </form>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    modal.classList.add('active');
+                    
+                    if (isDownloaded) {
+                        setTimeout(setupStarRating, 100);
+                    }
+                    
+                } catch (err) {
+                    console.error('Error loading book details:', err);
+                    modalBody.innerHTML = '<p style="color: var(--danger-red);">Error loading book details.</p>';
+                    modal.classList.add('active');
+                }
+            };
+
+            // --- API FUNCTIONS ---
+            let selectedPlan = {
+                type: 'standard',
+                amount: 180,
+                tokens: 40
+            };
+
+            const selectPlan = (planType, amount, tokens) => {
+                // Update selected plan
+                selectedPlan = { type: planType, amount: amount, tokens: tokens };
+                
+                // Update UI
+                document.querySelectorAll('.plan-card').forEach(card => {
+                    card.classList.remove('selected');
+                    const selector = card.querySelector('.plan-selector');
+                    const dot = card.querySelector('.plan-selector-dot');
+                    if (selector) selector.style.borderColor = 'var(--border-color)';
+                    if (dot) dot.style.opacity = '0';
+                });
+                
+                // Highlight selected plan
+                const selectedCard = document.querySelector(`[data-plan="${planType}"]`);
+                if (selectedCard) {
+                    selectedCard.classList.add('selected');
+                    const selector = selectedCard.querySelector('.plan-selector');
+                    const dot = selectedCard.querySelector('.plan-selector-dot');
+                    if (selector) selector.style.borderColor = 'var(--primary-purple)';
+                    if (dot) dot.style.opacity = '1';
+                }
+                
+                // Update summary
+                const planNames = {
+                    basic: 'Starter Reading Plan',
+                    standard: 'Professional Reading Plan',
+                    premium: 'Enterprise Reading Plan'
+                };
+                
+                document.getElementById('selectedPlanName').textContent = planNames[planType] || 'Unknown Plan';
+                document.getElementById('selectedPlanAmount').textContent = `₹${amount}`;
+                document.getElementById('selectedPlanTokens').textContent = `${tokens} Tokens`;
+                
+                console.log('Plan selected:', selectedPlan);
+            };
+
+            const showSuccessMessage = (message) => {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: var(--success-green);
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    z-index: 10000;
+                    max-width: 400px;
+                    animation: slideInRight 0.3s ease-out;
+                `;
+                
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: flex-start; gap: 10px;">
+                        <span class="material-icons" style="flex-shrink: 0;">check_circle</span>
+                        <div>
+                            <strong>Success!</strong>
+                            <div style="font-size: 14px; opacity: 0.9; margin-top: 5px; line-height: 1.4;">${message}</div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease-in';
+                    setTimeout(() => {
+                        if (document.body.contains(notification)) {
+                            document.body.removeChild(notification);
+                        }
+                    }, 300);
+                }, 6000);
+            };
+
+            const generateUserPaymentCode = async () => {
+                const btnEl = document.getElementById('generateCodeBtn');
+                const codeDisplayEl = document.getElementById('paymentCodeDisplay');
+                
+                if (!btnEl) return;
+                
+                try {
+                    btnEl.disabled = true;
+                    btnEl.innerHTML = '<span class="material-icons" style="font-size: 18px; margin-right: 5px;">hourglass_empty</span>Generating...';
+                    
+                    const res = await fetch('/api/payments/generate-code', { 
+                        method: 'POST', 
+                        headers: { ...headers, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            planType: selectedPlan.type,
+                            amount: selectedPlan.amount,
+                            tokensRequested: selectedPlan.tokens
+                        })
+                    });
+                    
+                    const data = await res.json();
+                    
+                    if (res.ok && data.success) {
+                        // Show the payment code display section
+                        if (codeDisplayEl) {
+                            codeDisplayEl.style.display = 'block';
+                            
+                            // Update the payment code display with the generated code
+                            codeDisplayEl.innerHTML = `
+                                <p data-i18n="payment_code">Your Unique Payment Identification Code:</p>
+                                <div style="position: relative; display: inline-block;">
+                                    <div style="background: var(--primary-purple); color: white; padding: 15px 25px; border-radius: 8px; font-family: monospace; font-size: 18px; font-weight: bold; letter-spacing: 2px; margin: 10px 0;">
+                                        ${data.code}
+                                    </div>
+                                </div>
+                                <div style="background: var(--light-bg); padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px solid var(--border-color);">
+                                    <strong>Example payment note:</strong><br>
+                                    <span style="font-family: monospace; color: var(--primary-purple);">${data.code} - ${selectedPlan.type.charAt(0).toUpperCase() + selectedPlan.type.slice(1)} Plan</span>
+                                </div>
+                            `;
+                        }
+                        
+                        showSuccessMessage(data.message || `Payment code generated for ${selectedPlan.type} plan! The librarian has been notified. Please proceed with payment using the QR code and include this code in the payment remarks.`);
+                        
+                        // Scroll to payment code display
+                        if (codeDisplayEl) {
+                            codeDisplayEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                        
+                    } else {
+                        throw new Error(data.message || 'Failed to generate payment code');
+                    }
+                    
+                } catch(err) {
+                    console.error('Error generating payment code:', err);
+                    alert(`Failed to generate payment code: ${err.message}`);
+                } finally {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = '<span class="material-icons" style="font-size: 20px; margin-right: 8px;">receipt</span><span data-i18n="generate_payment_code">Generate Secure Payment Code</span>';
+                }
+            };
+
+            // Enhanced generate report function
+            const generateReport = async () => {
+                try {
+                    // Try server-side report generation first
+                    const res = await fetch('/api/reports/downloads', { 
+                        method: 'POST', 
+                        headers: { ...headers, 'Content-Type': 'application/json' } 
+                    });
+                    
+                    if (res.ok && res.headers.get('content-type')?.includes('application/pdf')) {
+                        const blob = await res.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `downloads-report-${new Date().toISOString().split('T')[0]}.pdf`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        return;
+                    }
+                } catch (serverErr) {
+                    console.warn('Server report generation failed, using client-side generation:', serverErr);
+                }
+                
+                // Fallback to client-side report generation
+                generateClientSideReport();
+            };
+            
+            // Client-side report generation
+            const generateClientSideReport = () => {
+                const reportData = {
+                    userName: user.name,
+                    userEmail: user.email,
+                    reportDate: new Date().toLocaleDateString(),
+                    downloads: myDownloads,
+                    totalDownloads: myDownloads.length,
+                    totalTokensSpent: myDownloads.reduce((total, d) => total + (d.tokenCost || 1), 0)
+                };
+                
+                const htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Downloads Report - ${reportData.userName}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .summary { background: #f5f5f5; padding: 15px; margin: 20px 0; }
+                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #8B47A9; color: white; }
+                        .footer { margin-top: 30px; font-size: 12px; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>📚 BookSpace Downloads Report</h1>
+                        <p>Generated on: ${reportData.reportDate}</p>
+                    </div>
+                    
+                    <div class="summary">
+                        <h3>📊 Summary</h3>
+                        <p><strong>User:</strong> ${reportData.userName} (${reportData.userEmail})</p>
+                        <p><strong>Total Downloads:</strong> ${reportData.totalDownloads}</p>
+                        <p><strong>Total Tokens Spent:</strong> ${reportData.totalTokensSpent}</p>
+                        <p><strong>Current Token Balance:</strong> ${user.tokens}</p>
+                    </div>
+                    
+                    <h3>📋 Download History</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book Title</th>
+                                <th>Author</th>
+                                <th>Download Date</th>
+                                <th>Tokens Used</th>
+                                <th>File Size</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${reportData.downloads.map(download => `
+                                <tr>
+                                    <td>${download.book?.title || 'Unknown Book'}</td>
+                                    <td>${download.book?.author || 'Unknown Author'}</td>
+                                    <td>${new Date(download.downloadDate).toLocaleDateString()}</td>
+                                    <td>${download.tokenCost || 1}</td>
+                                    <td>${download.fileSize || '2.5 MB'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div class="footer">
+                        <p>This report was generated by BookSpace Library Management System</p>
+                        <p>Report ID: RPT-${Date.now()}</p>
+                    </div>
+                </body>
+                </html>
+                `;
+                
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bookspace-downloads-report-${new Date().toISOString().split('T')[0]}.html`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                alert('Download report generated successfully!');
+            };
+
+            const fetchBooks = async () => {
+                try {
+                    const res = await fetch('/api/books', { headers });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message || 'Failed to fetch books');
+                    
+                    allBooks = data.books || [];
+                    renderBooks(allBooks);
+                } catch (err) { 
+                    console.error("Failed to fetch books:", err);
+                    const grid = document.getElementById('books-grid');
+                    if (grid) {
+                        grid.innerHTML = `
+                            <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                                <h3 style="color: var(--text-medium);" data-i18n="no_books_available">No books available</h3>
+                                <p style="color: var(--text-light);" data-i18n="check_back_later">Check back later for new additions to our library.</p>
+                            </div>
+                        `;
+                        setTimeout(() => fetchMyDownloads(), 100);
+                    }
+                }
+            };
+
+            const renderBooks = (books) => {
+                const grid = document.getElementById('books-grid');
+                if (!grid) return;
+
+                if (books.length === 0) {
+                    grid.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                            <span class="material-icons" style="font-size: 64px; color: var(--text-light);">library_books</span>
+                            <h3 style="color: var(--text-medium);" data-i18n="no_books_found">No Books Found</h3>
+                            <p style="color: var(--text-light);" data-i18n="try_different_search">Try using different search terms or browse our featured collections</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = books.map(book => {
+                    const isDownloaded = myDownloads.some(d => d.book && d.book._id === book._id);
+                    const tokenCost = book.tokenCost || 1;
+                    const hasEnoughTokens = user.tokens >= tokenCost;
+                    const coverSrc = book.coverImage && book.coverImage.startsWith('http') ? 
+                        book.coverImage : `/uploads/${book.coverImage || 'default.png'}`;
+
+                    return `
+                        <div class="book-card ${isDownloaded ? 'downloaded' : ''}" data-book-id="${book._id}">
+                            <img class="book-card-img" src="${coverSrc}" alt="${book.title}" onerror="this.src='/uploads/default.png'">
+                            <div class="book-card-content">
+                                <h3>${book.title || 'Unknown Title'}</h3>
+                                <p style="margin-bottom: 5px;">${book.author || 'Unknown Author'}</p>
+                                <p style="font-size: 12px; color: var(--text-light);">${book.genre || 'Not specified'}</p>
+                                <div class="book-card-footer">
+                                    <span style="font-size: 12px; color: var(--text-medium);">${tokenCost} token(s)</span>
+                                    <div style="display: flex; align-items: center; gap: 2px;">
+                                        <span class="material-icons" style="font-size: 16px; color: #ffc107;">star</span>
+                                        <span style="font-size: 12px;">${book.ratings && book.ratings.length ? (book.ratings.reduce((a, b) => a + b, 0) / book.ratings.length).toFixed(1) : 'N/A'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            ${isDownloaded ? `
+                                <div class="downloaded-overlay">
+                                    <span class="material-icons">check_circle</span>
+                                    <span>Downloaded</span>
+                                    <small>Click to read</small>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                // Apply translations after rendering
+                if (window.languageManager) {
+                    window.languageManager.applyTranslations();
+                }
+            };
+
+            const fetchCollections = async () => {
+                try {
+                    const res = await fetch('/api/collections', { headers });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (data.success) {
+                        renderCollections(data.collections || []);
+                    } else {
+                        throw new Error(data.message || 'Failed to fetch collections');
+                    }
+                } catch (err) { 
+                    console.error("Failed to fetch collections:", err);
+                    const container = document.getElementById('collections-display');
+                    if (container) {
+                        container.innerHTML = '<p style="color: var(--danger-red);">Error loading collections.</p>';
+                    }
+                }
+            };
+
+            const renderCollections = (collections) => {
+                const container = document.getElementById('collections-display');
+                if (!container || !collections.length) {
+                    if (container) container.innerHTML = '';
+                    return;
+                }
+
+                container.innerHTML = collections.map(collection => `
+                    <div style="margin-bottom: 40px;">
+                        <div class="section-title" style="margin-bottom: 20px;">
+                            <span>${collection.title || 'Untitled Collection'}</span>
+                        </div>
+                        <p style="color: var(--text-medium); margin-bottom: 20px;">${collection.description || 'No description available.'}</p>
+                        <div class="collection-container">
+                            ${collection.books && collection.books.length ? 
+                                collection.books.map(book => {
+                                    const isDownloaded = myDownloads.some(d => d.book && d.book._id === book._id);
+                                    const coverSrc = book.coverImage && book.coverImage.startsWith('http') ? 
+                                        book.coverImage : `/uploads/${book.coverImage || 'default.png'}`;
+                                    
+                                    return `
+                                        <div class="collection-book-card ${isDownloaded ? 'downloaded' : ''}" data-book-id="${book._id}">
+                                            <img src="${coverSrc}" alt="${book.title}" onerror="this.src='/uploads/default.png'">
+                                            ${isDownloaded ? '<div style="position: absolute; top: 5px; right: 5px; background: var(--success-green); color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px;">✓</div>' : ''}
+                                        </div>
+                                    `;
+                                }).join('') : 
+                                '<p style="color: var(--text-medium);">No books in this collection yet.</p>'
+                            }
+                        </div>
+                                       </div>
+                `).join('');
+            };
+
+            const fetchNotifications = async () => {
+                try {
+                    const res = await fetch('/api/notifications', { headers });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (data.success) {
+                        renderNotifications(data.notifications || []);
+                    } else {
+                        throw new Error(data.message || 'Failed to fetch notifications');
+                    }
+                } catch (err) { 
+                    console.error("Failed to fetch notifications:", err);
+                    // Notifications are not critical, so just log the error
+                }
+            };
+
+            const renderNotifications = (notifications) => {
+                const panel = document.getElementById('notificationsPanel');
+                const dot = document.getElementById('notificationDot');
+                
+                if (!panel || !dot) return;
+
+                const unreadCount = notifications.filter(n => !n.read).length;
+                
+                if (unreadCount > 0) {
+                    dot.style.display = 'block';
+                } else {
+                    dot.style.display = 'none';
+                }
+
+                if (notifications.length === 0) {
+                    panel.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-medium);">No notifications</div>';
+                    return;
+                }
+
+                panel.innerHTML = notifications.map(notification => `
+                    <div class="notification-item ${notification.read ? '' : 'unread'}" 
+                         data-id="${notification._id}" 
+                         data-type="${notification.type}"
+                         style="background-color: ${notification.read ? 'transparent' : 'rgba(139, 71, 169, 0.1)'};">
+                        <div style="font-weight: 600; margin-bottom: 5px;">${notification.title || 'Notification'}</div>
+                        <div style="font-size: 14px; color: var(--text-medium);">${notification.message || ''}</div>
+                        <div style="font-size: 12px; color: var(--text-light); margin-top: 5px;">
+                            ${new Date(notification.createdAt).toLocaleDateString()}
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            const markNotificationAsRead = async (notificationId, type) => {
+                try {
+                    const res = await fetch(`/api/notifications/${notificationId}/read`, {
+                        method: 'POST',
+                        headers
+                    });
+                    if (res.ok) {
+                        await fetchNotifications(); // Refresh notifications
+                    }
+                } catch (err) {
+                    console.error('Error marking notification as read:', err);
+                }
+            };
+
+            const fetchAIRecommendations = async () => {
+                // Function removed - AI recommendations no longer needed
+            };
+
+            const updateTokenBalance = async () => {
+                try {
+                    const res = await fetch('/api/auth/token-balance', { headers });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.success && typeof data.tokens === 'number') {
+                            user.tokens = data.tokens;
+                            localStorage.setItem('user', JSON.stringify(user));
+                            const tokenElement = document.getElementById('tokenBalance');
+                            if (tokenElement) tokenElement.textContent = data.tokens;
+                        }
+                    }
+                } catch (err) {
+                    console.error('Error updating token balance:', err);
+                }
+            };
+
+            const startTokenBalancePolling = () => {
+                setInterval(updateTokenBalance, 30000); // Every 30 seconds
+            };
+
+            const startNotificationPolling = () => {
+                setInterval(fetchNotifications, 60000); // Every minute
+            };
+
+            const setupStarRating = () => {
+                const stars = document.querySelectorAll('#ratingStars .material-icons');
+                const ratingValue = document.getElementById('ratingValue');
+                
+                if (!stars.length || !ratingValue) return;
+                
+                stars.forEach((star, index) => {
+                    star.addEventListener('click', () => {
+                        const rating = index + 1;
+                        ratingValue.value = rating;
+                        
+                        stars.forEach((s, i) => {
+                            if (i < rating) {
+                                s.textContent = 'star';
+                                s.style.color = '#ffc107';
+                            } else {
+                                s.textContent = 'star_border';
+                                s.style.color = 'var(--border-color)';
+                            }
+                        });
+                    });
+                });
+            };
+
+            const submitReview = async (e, bookId) => {
+                e.preventDefault();
+                
+                const ratingValue = document.getElementById('ratingValue');
+                const reviewText = document.getElementById('reviewText');
+                
+                if (!ratingValue || !reviewText) {
+                    alert('Review form elements not found.');
+                    return;
+                }
+                
+                const rating = parseInt(ratingValue.value);
+                const text = reviewText.value.trim();
+                
+                if (!rating || rating < 1 || rating > 5) {
+                    alert('Please select a rating between 1 and 5 stars.');
+                    return;
+                }
+                
+                if (!text || text.length < 10) {
+                    alert('Please write a review of at least 10 characters.');
+                    return;
+                }
+                
+                // Disable submit button to prevent double submission
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+                
+                try {
+                    const res = await fetch('/api/books/review', {
+                        method: 'POST',
+                        headers: { ...headers, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            bookId: bookId,
+                            rating: rating,
+                            reviewText: text
+                        })
+                    });
+                    
+                    const data = await res.json();
+                    
+                    if (res.ok && data.success) {
+                        alert('✅ Review submitted successfully! Thank you for your feedback.');
+                        
+                        // Reset form
+                        reviewText.value = '';
+                        ratingValue.value = '';
+                        
+                        // Reset star display
+                        const stars = document.querySelectorAll('#ratingStars .material-icons');
+                        stars.forEach(star => {
+                            star.textContent = 'star_border';
+                            star.style.color = 'var(--border-color)';
+                        });
+                        
+                        // Close modal and refresh books
+                        closeModal();
+                        await fetchBooks();
+                        
+                    } else {
+                        throw new Error(data.message || 'Failed to submit review');
+                    }
+                } catch (err) {
+                    console.error('Error submitting review:', err);
+                    alert(`❌ Error submitting review: ${err.message}`);
+                } finally {
+                    // Re-enable submit button
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            };
+
+            // --- ACTION FUNCTIONS ---
+            const downloadBook = async (bookId, cost) => {
+                if (!bookId || !cost) return;
+                
+                // Check if user has enough tokens
+                if (user.tokens < cost) {
+                    alert(`Insufficient tokens. You need ${cost} tokens but only have ${user.tokens} tokens.`);
+                    return;
+                }
+                
+                // Check if book is already downloaded
+                const alreadyDownloaded = myDownloads.some(d => 
+                    (d.book && d.book._id === bookId) || 
+                    (d.bookId === bookId)
+                );
+                
+                if (alreadyDownloaded) {
+                    if (!confirm('You have already downloaded this book. Download again for free?')) {
+                        return;
+                    }
+                } else {
+                    if (!confirm(`This will cost ${cost} token(s). Proceed with download?`)) return;
+                }
+                
+                const downloadBtn = document.querySelector(`[data-book-id="${bookId}"].download-btn`);
+                const originalText = downloadBtn?.textContent || 'Download';
+                
+                try {
+                    // Update UI immediately
+                    if (downloadBtn) {
+                        downloadBtn.textContent = 'Processing...';
+                        downloadBtn.disabled = true;
+                    }
+                    
+                    // Call the download API
+                    const res = await fetch(`/api/books/${bookId}/download`, {
+                        method: 'POST',
+                        headers
+                    });
+                    
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const result = await res.json();
+                    if (!result.success) throw new Error(result.message || 'Failed to process download');
+                    
+                    console.log('Download API response:', result);
+                    
+                    // Update token balance immediately
+                    if (!result.isRedownload) {
+                        const newTokenBalance = result.remainingTokens;
+                        user.tokens = newTokenBalance;
+                        localStorage.setItem('user', JSON.stringify(user));
+                        const tokenElement = document.getElementById('tokenBalance');
+                        if (tokenElement) tokenElement.textContent = newTokenBalance;
+                    }
+                    
+                    // Trigger actual file download
+                    const book = allBooks.find(b => b._id === bookId);
+                    if (book && book.pdfPath) {
+                        const link = document.createElement('a');
+                        link.href = `/uploads/${book.pdfPath}`;
+                        link.download = `${book.title}.pdf`;
+                        link.style.display = 'none';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                    
+                    // Show success notification
+                    const message = result.isRedownload 
+                        ? `Re-download successful! No additional tokens charged.`
+                        : `Download successful! ${cost} token(s) deducted. Remaining: ${result.remainingTokens} tokens.`;
+                    showDownloadNotification(book?.title || 'Book', result.isRedownload ? 0 : cost, message);
+                    
+                    // Refresh downloads and books
+                    await fetchMyDownloads();
+                    renderBooks(allBooks);
+                    closeModal();
+                    
+                    console.log('Download completed successfully');
+                    
+                } catch (err) { 
+                    console.error('Download error:', err);
+                    alert(`Download Error: ${err.message}`);
+                } finally {
+                    // Reset button state
+                    if (downloadBtn) {
+                        downloadBtn.textContent = originalText;
+                        downloadBtn.disabled = false;
+                    }
+                }
+            };
+
+            // Enhanced fetchMyDownloads with proper MongoDB integration
+            const fetchMyDownloads = async () => {
+                console.log('Fetching user downloads from database...');
+                
+                try {
+                    const res = await fetch('/api/downloads/my-downloads', { headers });
+                    
+                    if (res.ok) {
+                        const data = await res.json();
+                        console.log('Downloads data from server:', data);
+                        
+                        if (data.success && Array.isArray(data.downloads)) {
+                            myDownloads = data.downloads;
+                            console.log(`Loaded ${myDownloads.length} downloads from database`);
+                            
+                            // Also save to localStorage as backup
+                            localStorage.setItem(`downloads_${user.email || user.name}`, JSON.stringify(myDownloads));
+                        } else {
+                            throw new Error(data.message || 'Invalid response format');
+                        }
+                    } else {
+                        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                    }
+                } catch (err) { 
+                    console.error("Failed to fetch downloads from server:", err);
+                    
+                    // Fallback to localStorage only if server is completely unavailable
+                    const localDownloads = localStorage.getItem(`downloads_${user.email || user.name}`);
+                    if (localDownloads) {
+                        try {
+                            myDownloads = JSON.parse(localDownloads);
+                            console.log('Using cached downloads as fallback:', myDownloads.length);
+                        } catch (parseErr) {
+                            console.error('Failed to parse cached downloads:', parseErr);
+                            myDownloads = [];
+                        }
+                    } else {
+                        myDownloads = [];
+                    }
+                }
+                
+                renderMyDownloads();
+            };
+
+            // Enhanced renderMyDownloads with better data handling
+            const renderMyDownloads = () => {
+                const tableBody = document.getElementById('downloadsTableBody');
+                if (!tableBody) return;
+                
+                if (myDownloads.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 40px;">
+                                <span class="material-icons" style="font-size: 48px; color: var(--text-light); margin-bottom: 15px;">cloud_download</span>
+                                <h3 style="color: var(--text-medium); margin-bottom: 10px;">No Downloads Yet</h3>
+                                <p style="color: var(--text-light);">Books you download will appear here</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                tableBody.innerHTML = myDownloads.map((download, index) => {
+                    const book = download.book;
+                    if (!book) {
+                        return ''; // Skip invalid downloads
+                    }
+                    
+                    const downloadDate = new Date(download.downloadDate || download.createdAt || Date.now());
+                    const fileSize = download.fileSize || '2.5 MB';
+                    const tokenCost = download.tokenCost || 1;
+                    const downloadCount = download.downloadCount || 1;
+                    
+                    // Generate proper image URL
+                    const imageUrl = book.coverImage && book.coverImage.startsWith('http') ? 
+                        book.coverImage : `/uploads/${book.coverImage || 'default.png'}`;
+                    
+                    return `
+                        <tr style="background-color: ${index % 2 === 0 ? 'transparent' : 'rgba(139, 71, 169, 0.02)'};">
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <img src="${imageUrl}" alt="${book.title}" 
+                                         style="width: 40px; height: 60px; border-radius: 4px; object-fit: cover;" 
+                                         onerror="this.src='/uploads/default.png'">
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--dark-purple);">${book.title}</div>
+                                        <div style="font-size: 12px; color: var(--text-medium);">by ${book.author}</div>
+                                        ${downloadCount > 1 ? `<div style="font-size: 11px; color: var(--brand-orange);">Downloaded ${downloadCount} times</div>` : ''}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>${downloadDate.toLocaleDateString()}</div>
+                                <div style="font-size: 11px; color: var(--text-light);">${downloadDate.toLocaleTimeString()}</div>
+                            </td>
+                            <td>
+                                <span style="font-weight: 600;">${fileSize}</span>
+                                <div style="font-size: 11px; color: var(--text-light); margin-top: 2px;">Cost: ${tokenCost} token(s)</div>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    ${book.pdfPath ? `
+                                        <button class="btn btn-primary read-pdf-btn" 
+                                                data-pdf-path="${book.pdfPath}" 
+                                                data-book-title="${book.title}"
+                                                style="font-size: 12px; padding: 6px 12px;">
+                                            <span class="material-icons" style="font-size: 16px;">visibility</span>
+                                            Read
+                                        </button>
+                                        <button class="btn btn-secondary redownload-btn" 
+                                                data-pdf-path="${book.pdfPath}" 
+                                                data-book-title="${book.title}"
+                                                style="font-size: 12px; padding: 6px 12px;">
+                                            <span class="material-icons" style="font-size: 16px;">download</span>
+                                            Download
+                                        </button>
+                                    ` : `
+                                        <button class="btn" disabled style="font-size: 12px; padding: 6px 12px; background-color: var(--border-color);">
+                                            <span class="material-icons" style="font-size: 16px;">error</span>
+                                            Unavailable
+                                        </button>
+                                    `}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).filter(html => html).join('');
+                
+                // Apply translations after content is loaded
+                if (window.languageManager) {
+                    window.languageManager.applyTranslations();
+                }
+            };
+
+            // Enhanced download notification
+            const showDownloadNotification = (bookTitle, cost, customMessage) => {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: var(--success-green);
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    z-index: 10000;
+                    max-width: 350px;
+                    animation: slideInRight 0.3s ease-out;
+                `;
+                
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: flex-start; gap: 10px;">
+                        <span class="material-icons" style="flex-shrink: 0;">check_circle</span>
+                        <div>
+                            <strong>Download Complete!</strong>
+                            <div style="font-size: 12px; opacity: 0.9; margin-top: 2px;">${bookTitle}</div>
+                            <div style="font-size: 11px; opacity: 0.8; margin-top: 2px;">
+                                ${customMessage || (cost > 0 ? `${cost} token(s) used` : 'Free re-download')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease-in';
+                    setTimeout(() => {
+                        if (document.body.contains(notification)) {
+                            document.body.removeChild(notification);
+                        }
+                    }, 300);
+                }, 4000);
+            };
+
+            // --- EVENT LISTENERS ---
+            const setupEventListeners = () => {
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', () => { 
+                        localStorage.clear(); 
+                        window.location.href = '/login.html'; 
+                    });
+                }
+
+                document.querySelectorAll('.sidebar-icon[data-target]').forEach(link => {
+                    link.addEventListener('click', e => { 
+                        e.preventDefault(); 
+                        const target = link.dataset.target;
+                        if (target) showPage(target); 
+                    });
+                });
+
+                const generateReportBtn = document.getElementById('generateReportBtn');
+                if (generateReportBtn) {
+                    generateReportBtn.addEventListener('click', generateReport);
+                }
+
+                const closeModalBtn = document.getElementById('closeModalBtn');
+                if (closeModalBtn) {
+                    closeModalBtn.addEventListener('click', closeModal);
+                }
+
+                const closePdfModalBtn = document.getElementById('closePdfModalBtn');
+                if (closePdfModalBtn) {
+                    closePdfModalBtn.addEventListener('click', () => {
+                        const pdfModal = document.getElementById('pdfViewerModal');
+                        if (pdfModal) pdfModal.classList.remove('active');
+                    });
+                }
+
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        const searchTerm = e.target.value.toLowerCase();
+                        const filteredBooks = allBooks.filter(book => 
+                            (book.title && book.title.toLowerCase().includes(searchTerm)) || 
+                            (book.author && book.author.toLowerCase().includes(searchTerm))
+                        );
+                        renderBooks(filteredBooks);
+                    });
+                }
+
+                const notificationBtn = document.getElementById('notificationBtn');
+                if (notificationBtn) {
+                    notificationBtn.addEventListener('click', (e) => { 
+                        e.stopPropagation();
+                        const panel = document.getElementById('notificationsPanel');
+                        if (panel) panel.classList.toggle('active');
+                    });
+                }
+
+                const generateCodeBtn = document.getElementById('generateCodeBtn');
+                if (generateCodeBtn) {
+                    generateCodeBtn.addEventListener('click', generateUserPaymentCode);
+                }
+
+                // Plan selection
+                document.body.addEventListener('click', (e) => {
+                    const planCard = e.target.closest('.plan-card');
+                    if (planCard && planCard.dataset.plan) {
+                        const planType = planCard.dataset.plan;
+                        const amount = parseInt(planCard.dataset.amount);
+                        const tokens = parseInt(planCard.dataset.tokens);
+                        selectPlan(planType, amount, tokens);
+                    }
+                });
+
+                // PDF navigation event listeners
+                const prevPageBtn = document.getElementById('prevPageBtn');
+                const nextPageBtn = document.getElementById('nextPageBtn');
+                if (prevPageBtn) prevPageBtn.addEventListener('click', onPrevPage);
+                if (nextPageBtn) nextPageBtn.addEventListener('click', onNextPage);
+
+                // Global click handlers
+                document.body.addEventListener('click', (e) => {
+                    const notificationsPanel = document.getElementById('notificationsPanel');
+                    if (notificationsPanel && !notificationsPanel.contains(e.target) && !e.target.closest('#notificationBtn')) {
+                        notificationsPanel.classList.remove('active');
+                    }
+
+                    const bookCard = e.target.closest('.book-card, .collection-book-card');
+                    if (bookCard && bookCard.dataset.bookId) { 
+                        openBookDetailsModal(bookCard.dataset.bookId); 
+                    }
+
+                    const notificationItem = e.target.closest('.notification-item');
+                    if (notificationItem && notificationItem.dataset.id) {
+                        if (notificationsPanel) notificationsPanel.classList.remove('active');
+                        markNotificationAsRead(notificationItem.dataset.id, notificationItem.dataset.type);
+                    }
+
+                    // Handle PDF reading from downloads table
+                    const readPdfBtn = e.target.closest('.read-pdf-btn');
+                    if (readPdfBtn) {
+                        const pdfPath = readPdfBtn.dataset.pdfPath;
+                        const bookTitle = readPdfBtn.dataset.bookTitle;
+                        
+                        if (pdfPath && bookTitle) {
+                            const fullPdfUrl = pdfPath.startsWith('/uploads/') ? pdfPath : `/uploads/${pdfPath}`;
+                            console.log('Opening PDF:', fullPdfUrl, 'Title:', bookTitle);
+                            openPdfViewer(fullPdfUrl, bookTitle, false);
+                        } else {
+                            alert('PDF file not available for this book.');
+                        }
+                        return;
+                    }
+
+                    // Handle regular read button from book details modal
+                    const readBtn = e.target.closest('.read-btn');
+                    if (readBtn && readBtn.dataset.pdfUrl && readBtn.dataset.bookTitle) { 
+                        const isPreview = readBtn.dataset.isPreview === 'true';
+                        openPdfViewer(readBtn.dataset.pdfUrl, readBtn.dataset.bookTitle, isPreview); 
+                        return;
+                    }
+
+                    // Handle re-download from downloads table
+                    const redownloadBtn = e.target.closest('.redownload-btn');
+                    if (redownloadBtn) {
+                        const pdfPath = redownloadBtn.dataset.pdfPath;
+                        const bookTitle = redownloadBtn.dataset.bookTitle;
+                        
+                        if (pdfPath && bookTitle) {
+                            const fullPdfUrl = pdfPath.startsWith('/uploads/') ? pdfPath : `/uploads/${pdfPath}`;
+                            
+                            // Create download link
+                            const link = document.createElement('a');
+                            link.href = fullPdfUrl;
+                            link.download = `${bookTitle}.pdf`;
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            
+                            // Show notification
+                            showDownloadNotification(bookTitle, 0); // 0 cost for re-download
+                        } else {
+                            alert('PDF file not available for download.');
+                        }
+                        return;
+                    }
+
+                    const downloadBtn = e.target.closest('.download-btn');
+                    if (downloadBtn && downloadBtn.dataset.bookId && downloadBtn.dataset.cost) { 
+                        downloadBook(downloadBtn.dataset.bookId, parseInt(downloadBtn.dataset.cost)); 
+                    }
+
+                    const previewBtn = e.target.closest('.preview-btn');
+                    if (previewBtn && previewBtn.dataset.pdfUrl && previewBtn.dataset.bookTitle) { 
+                        const isPreview = previewBtn.dataset.isPreview === 'true';
+                        openPdfViewer(previewBtn.dataset.pdfUrl, previewBtn.dataset.bookTitle, isPreview); 
+                    }
+
+                    const downloadAgainBtn = e.target.closest('.download-again-btn');
+                    if (downloadAgainBtn && downloadAgainBtn.dataset.bookId) { 
+                        const book = allBooks.find(b => b._id === downloadAgainBtn.dataset.bookId);
+                        if (book && book.pdfPath) {
+                            const link = document.createElement('a');
+                            link.href = `/uploads/${book.pdfPath}`;
+                            link.download = `${book.title}.pdf`;
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            alert('Download started!');
+                        }
+                    }
+
+                    // Close modal when clicking outside of it
+                    if (e.target.classList.contains('modal-overlay')) {
+                        e.target.classList.remove('active');
+                    }
+                });
+
+                // Add keyboard event listener for closing modals with Escape key
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        const pdfModal = document.getElementById('pdfViewerModal');
+                        const bookModal = document.getElementById('bookDetailsModal');
+                        if (pdfModal && pdfModal.classList.contains('active')) {
+                            pdfModal.classList.remove('active');
+                        } else if (bookModal && bookModal.classList.contains('active')) {
+                            bookModal.classList.remove('active');
+                        }
+                    }
+                });
+
+                document.body.addEventListener('submit', (e) => {
+                    if (e.target.id === 'reviewForm' && e.target.dataset.bookId) { 
+                        submitReview(e, e.target.dataset.bookId); 
+                    }
+                });
+            };
+
+            // --- INITIALIZATION ---
+            const init = async () => {
+                try {
+                    // Basic validation
+                    if (!user || !user.name) {
+                        throw new Error('Invalid user data - redirecting to login');
+                    }
+                    
+                    console.log('Initializing dashboard for user:', user.name);
+                    
+                    // Set up user interface elements
+                    const userNameEl = document.getElementById('userName');
+                    const tokenBalanceEl = document.getElementById('tokenBalance');
+                    const userAvatarEl = document.getElementById('userAvatar');
+                    
+                    if (userNameEl) userNameEl.textContent = user.name || 'Unknown User';
+                    if (tokenBalanceEl) tokenBalanceEl.textContent = user.tokens || 0;
+                    if (userAvatarEl) userAvatarEl.src = generateAvatar(user.name);
+                    
+                    // Remove loading state FIRST
+                    document.body.classList.remove('is-loading');
+                    
+                    // Set up event listeners
+                    setupEventListeners();
+                    
+                    // Initialize chatbot after all other initialization
+                    try {
+                        console.log('Initializing chatbot...');
+                        if (window.BookspaceChatbot) {
+                            new window.BookspaceChatbot();
+                        } else {
+                            // Try to initialize chatbot after a short delay if not immediately available
+                            setTimeout(() => {
+                                if (window.BookspaceChatbot) {
+                                    console.log('Chatbot initialized with delay');
+                                    new window.BookspaceChatbot();
+                                } else {
+                                    console.warn('Chatbot class not available');
+                                }
+                            }, 1000);
+                        }
+                    } catch (chatbotErr) {
+                        console.error('Error initializing chatbot:', chatbotErr);
+                    }
+                    
+                    // Initialize downloads array
+                    myDownloads = [];
+                    
+                    // Load downloads for the current user from localStorage
+                    try {
+                        const localDownloads = localStorage.getItem(`downloads_${user.email || user.name}`);
+                        if (localDownloads) {
+                            myDownloads = JSON.parse(localDownloads);
+                            console.log('Loaded local downloads:', myDownloads.length);
+                        }
+                    } catch (parseErr) {
+                        console.error('Failed to parse local downloads:', parseErr);
+                        myDownloads = [];
+                    }
+                    
+                    // Load initial data with individual error handling - don't block on errors
+                    const loadBooks = async () => {
+                        try {
+                            await fetchBooks();
+                        } catch (err) {
+                            console.error('Books loading error:', err);
+                            // Show a simple message instead of crashing
+                            const grid = document.getElementById('books-grid');
+                            if (grid) {
+                                grid.innerHTML = `
+                                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                                        <span class="material-icons" style="font-size: 64px; color: var(--text-light);">library_books</span>
+                                        <h3 style="color: var(--text-medium); margin-bottom: 10px;" data-i18n="no_books_available">No books available</h3>
+                                        <p style="color: var(--text-light); margin-bottom: 20px;" data-i18n="check_back_later">Check back later for new additions to our library.</p>
+                                        <button class="btn btn-primary" onclick="window.location.reload()" style="margin-top: 20px;">
+                                            <span class="material-icons">refresh</span>
+                                            Refresh
+                                        </button>
+                                    </div>
+                                `;
+                            }
+                        }
+                    };
+                    
+                    const loadCollections = async () => {
+                        try {
+                            await fetchCollections();
+                        } catch (err) {
+                            console.error('Collections loading error:', err);
+                        }
+                    };
+                    
+                    const loadNotifications = async () => {
+                        try {
+                            await fetchNotifications();
+                        } catch (err) {
+                            console.error('Notifications loading error:', err);
+                        }
+                    };
+                    
+                    // Load all data in parallel but don't wait for completion
+                    Promise.all([
+                        loadBooks(),
+                        loadCollections(),
+                        loadNotifications()
+                    ]).catch(err => {
+                        console.warn('Some data failed to load:', err);
+                    });
+                    
+                    // Initialize polling for real-time updates
+                    try {
+                        startTokenBalancePolling();
+                        startNotificationPolling();
+                        updateTokenBalance();
+                    } catch (pollingErr) {
+                        console.warn('Polling initialization failed:', pollingErr);
+                    }
+                    
+                    // Show the default page
+                    showPage('books-page');
+                    
+                    console.log('Dashboard initialization complete');
+                    
+                } catch (err) {
+                    console.error('Critical initialization error:', err);
+                    
+                    // If user data is invalid, redirect to login
+                    if (err.message.includes('Invalid user data')) {
+                        localStorage.clear();
+                        window.location.href = '/login.html';
+                        return;
+                    }
+                    
+                    // For other errors, still show the dashboard but with error message
+                    document.body.classList.remove('is-loading');
+                    
+                    const mainContent = document.querySelector('.main-content');
+                    if (mainContent) {
+                        mainContent.innerHTML = `
+                            <div style="text-align: center; padding: 40px;">
+                                <span class="material-icons" style="font-size: 64px; margin-bottom: 20px; color: var(--primary-purple);">library_books</span>
+                                <h2 style="color: var(--dark-purple); margin-bottom: 15px;">Welcome to Bookspace!</h2>
+                                <p style="color: var(--text-medium); margin-bottom: 20px;">We're setting up your dashboard...</p>
+                                <button class="btn btn-primary" onclick="window.location.reload()">
+                                    <span class="material-icons">refresh</span>
+                                    Refresh Dashboard
+                                </button>
+                            </div>
+                        `;
+                    }
+                }
+            };
+
+            // Start initialization
+            init();
+        });
+    </script>
+</body>
+</html>
